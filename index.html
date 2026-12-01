@@ -1059,7 +1059,7 @@ const artCss=`
  .actor-shadow{fill:#78616a;opacity:.18;filter:blur(3px)}
  #livingScene .character image,#bedroomScene .character image{transform-box:fill-box;transform-origin:50% 100%;transform:scale(1.05)}
  #bedroomScene .character image{transform:scale(1.22)}
- #livingScene .character .actor-rig,#bedroomScene .character .actor-rig{transform:scaleX(1.666667);transform-box:fill-box;transform-origin:50% 100%}
+ #livingScene .character .actor-rig,#bedroomScene .character .actor-rig{transform:scaleX(1.818182);transform-box:fill-box;transform-origin:50% 100%}
  #livingScene .pet,#bedroomScene .pet{filter:drop-shadow(0 5px 3px #725b6638)}
  .character.action-wave .actor-head{animation:wave-head .55s ease-in-out 3}
  .character.action-walk .actor-rig{animation:walk-torso .3s ease-in-out 5}
@@ -1133,7 +1133,7 @@ function portraitLayout(){
   addRoomExtensions(scene);
   scene.setAttribute('viewBox',portrait?`145 ${artTop.toFixed(2)} ${artWidth} ${artHeight.toFixed(2)}`:'105 42 790 565');
   scene.setAttribute('preserveAspectRatio',portrait?'none':'xMidYMid meet');
-  scene.querySelector(':scope > .mobile-portrait-art')?.setAttribute('transform',portrait?'translate(95 0) scale(.6 1)':'');
+  scene.querySelector(':scope > .mobile-portrait-art')?.setAttribute('transform',portrait?'translate(120 0) scale(.55 1)':'');
   scene.querySelectorAll('.character').forEach(g=>{
    const key='yy-room-position-v2:'+scene.id+':'+(g.dataset.name||'member');
    if(portrait){rigCharacter(g);if(!localStorage.getItem(key)){const spread=scene.id==='bedroomScene'?38:22;const side=g.dataset.name==='依依'?-spread:(g.dataset.name==='哥哥'?spread:0);const y=g.dataset.name==='依依'||g.dataset.name==='哥哥'?0:28;g.setAttribute('transform',`translate(${side} ${y})`)}}
