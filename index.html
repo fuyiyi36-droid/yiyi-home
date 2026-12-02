@@ -187,13 +187,13 @@ main.season-winter{background:radial-gradient(ellipse at 50% 45%,#f8fbff 0,#e8ed
 @keyframes sleepBody{0%,100%{translate:0 0;scale:1 1}50%{translate:0 5px;scale:1 .97}}
 @keyframes petPlay{0%,100%{rotate:0;translate:0 0}50%{rotate:8deg;translate:0 -5px}}
 
-</style></head>
+</style><style>.actor-label{font:650 12px sans-serif;fill:#8b6871;paint-order:stroke;stroke:#fff5ee;stroke-width:2px;pointer-events:none}@media(max-width:900px){.scene-wrap>svg{aspect-ratio:740/530}}</style></head>
 <body><div id="app">
 <header><div class="brand"><span class="house">🏡</span><div><strong>依依和哥哥的小家</strong><small>把平凡日子，过成喜欢的样子</small></div></div>
 <div class="together-chip" aria-live="polite"><span class="chip-heart">♥</span><div><b id="togetherDays">相伴第 3 天</b><small>从 11 月 26 日开始</small></div></div>
 <div class="controls"><button id="season">🌸 春日</button><button id="weather">☀️ 晴天</button><button id="night">🌙 夜晚</button></div></header>
 <main><div id="seasonAmbience" aria-hidden="true"></div><div class="scene-wrap">
-<svg id="livingScene" viewBox="105 42 790 565" role="img" aria-label="一楼客厅">
+<svg id="livingScene" viewBox="130 35 740 530" role="img" aria-label="一楼客厅">
 <defs>
  <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#fff4e9"/><stop offset="1" stop-color="#ead4c8"/></linearGradient>
  <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fff1ed"/><stop offset="1" stop-color="#f0cfd5"/></linearGradient>
@@ -203,6 +203,15 @@ main.season-winter{background:radial-gradient(ellipse at 50% 45%,#f8fbff 0,#e8ed
  <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#d7eaf0"/><stop offset="1" stop-color="#a9cbd4"/></linearGradient>
  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#956c78" flood-opacity=".18"/></filter>
  <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
+ <linearGradient id="amberWall" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff8ee"/><stop offset=".58" stop-color="#f8e6dd"/><stop offset="1" stop-color="#dfbcc0"/></linearGradient>
+ <linearGradient id="plank" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1d9"/><stop offset=".55" stop-color="#ead1b9"/><stop offset="1" stop-color="#d4aa97"/></linearGradient>
+ <linearGradient id="sofaVelvet" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#fff0e8"/><stop offset=".5" stop-color="#e8b4c2"/><stop offset="1" stop-color="#c8879f"/></linearGradient>
+ <radialGradient id="lampHalo"><stop stop-color="#ffe6a1" stop-opacity=".58"/><stop offset="1" stop-color="#ffe6a1" stop-opacity="0"/></radialGradient>
+ <pattern id="plaid" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#f9e7dd"/><path d="M0 4h18M0 13h18M4 0v18M13 0v18" stroke="#dfb6bd" stroke-width="2" opacity=".55"/></pattern>
+ <pattern id="floorLines" width="92" height="92" patternUnits="userSpaceOnUse"><path d="M0 1h92M0 45h92M1 0v92M46 0v92" stroke="#ba9486" opacity=".14" stroke-width="2"/></pattern>
+ <clipPath id="floorClip"><path d="M170 260L500 95L830 260L500 445Z"/></clipPath>
+ <filter id="contact" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+
  <pattern id="wallpaper" width="42" height="42" patternUnits="userSpaceOnUse"><circle cx="8" cy="9" r="1.5" fill="#e7b9c5" opacity=".45"/><path d="M28 24q5 -8 10 0q-5 8 -10 0" fill="none" stroke="#e7b9c5" stroke-width="1" opacity=".35"/></pattern>
 </defs>
 <!-- ambient shadow -->
@@ -212,19 +221,25 @@ main.season-winter{background:radial-gradient(ellipse at 50% 45%,#f8fbff 0,#e8ed
  <path d="M170 260L500 95L830 260L500 445Z" fill="url(#floor)" stroke="#d7b5aa" stroke-width="3"/>
  <path d="M170 260L500 445V545L170 360Z" fill="#d7b3a9"/>
  <path d="M500 445L830 260V360L500 545Z" fill="#bd8e8b"/>
+<g pointer-events="none" clip-path="url(#floorClip)"><path d="M170 260L500 95L830 260L500 445Z" fill="url(#plank)"/><path d="M170 260L500 95L830 260L500 445Z" fill="url(#floorLines)" opacity=".65"/><path d="M205 260l295-147 295 147M234 277l266-132 266 132M263 294l237-118 237 118M292 312l208-104 208 104M321 330l179-89 179 89M350 348l150-75 150 75M379 366l121-60 121 60M408 383l92-46 92 46" fill="none" stroke="#fff7e9" stroke-width="3" opacity=".22"/></g>
  <!-- back walls -->
  <path d="M170 260L500 95V300L170 465Z" fill="url(#wall)" stroke="#dfb8c0" stroke-width="2"/>
  <path d="M500 95L830 260V465L500 300Z" fill="url(#wallSide)" stroke="#d6a9b5" stroke-width="2"/>
  <path d="M170 260L500 95V300L170 465Z" fill="url(#wallpaper)" opacity=".8"/>
  <path d="M500 95L830 260V465L500 300Z" fill="url(#wallpaper)" opacity=".65"/>
 </g>
+
+<!-- hand drawn flooring and wall joinery -->
+
+<g pointer-events="none"><path d="M170 450L500 285L830 450M170 455L500 290L830 455" fill="none" stroke="#fff8eb" stroke-width="7" opacity=".78"/><path d="M170 465L500 300L830 465" fill="none" stroke="#b78185" stroke-width="3" opacity=".45"/><path d="M185 263L500 106M500 106L815 263" fill="none" stroke="#fff9ec" stroke-width="5" opacity=".55"/><path d="M200 279L488 136M200 318L488 175M200 357L488 214M512 136L798 279M512 175L798 318M512 214L798 357" fill="none" stroke="#fffaf1" opacity=".18" stroke-width="2"/><ellipse cx="530" cy="405" rx="170" ry="35" fill="#60434a" opacity=".09" filter="url(#contact)"/></g>
 <!-- back window -->
-<g class="hot" data-name="窗边风景"><path d="M258 225L362 173L362 278L258 330Z" fill="#fffaf4" stroke="#fff" stroke-width="9"/><path d="M267 226L353 184L353 271L267 315Z" fill="url(#glass)"/><path d="M310 205V294M267 270L353 228" stroke="#fffaf4" stroke-width="5"/><path d="M250 220q60 -48 120 -55l-5 18q-55 15 -108 54Z" fill="#e7aebe"/><path d="M251 222q60 -42 117 -52" fill="none" stroke="#fff5ef" stroke-width="7" stroke-linecap="round"/></g>
+<g class="hot" data-name="窗边风景"><path d="M258 225L362 173L362 278L258 330Z" fill="#fffaf4" stroke="#fff" stroke-width="9"/><path d="M267 226L353 184L353 271L267 315Z" fill="url(#glass)"/><path d="M310 205V294M267 270L353 228" stroke="#fffaf4" stroke-width="5"/><path d="M250 220q60 -48 120 -55l-5 18q-55 15 -108 54Z" fill="#e7aebe"/><path d="M251 222q60 -42 117 -52" fill="none" stroke="#fff5ef" stroke-width="7" stroke-linecap="round"/><path d="M260 226L352 181V272L260 319Z" fill="#a4b9c0" opacity=".18"/><path d="M260 226q25 -15 48 -23v100l-48 24Z" fill="#fff7ec" opacity=".36"/><path d="M248 221q-5 52 2 126l16 -8q-7 -71 1 -126Z" fill="#f7dadd" stroke="#fff8ef" stroke-width="2"/><path d="M367 163q-10 49-5 125l15 -8q-6 -72 5 -124Z" fill="#edbfc9" stroke="#fff8ef" stroke-width="2"/><path d="M250 346q8 -6 16 -7M361 288q9 -4 16 -8" stroke="#ba8795" stroke-width="3"/><circle cx="276" cy="220" r="2" fill="#ffecc1"/><circle cx="331" cy="193" r="2" fill="#ffecc1"/></g>
 <!-- wall picture -->
-<g class="hot" data-name="我们的合照"><path d="M630 165l82 41v77l-82 -41Z" fill="#fffaf3" stroke="#fff" stroke-width="8"/><path d="M640 171l62 31v58l-62 -31Z" fill="#dce9dd"/><circle cx="670" cy="207" r="12" fill="#f4d0a9"/><path d="M652 242q20 -42 43 1" fill="#e5a9b8"/></g>
+<g class="hot" data-name="我们的合照"><path d="M630 165l82 41v77l-82 -41Z" fill="#fffaf3" stroke="#fff" stroke-width="8"/><path d="M640 171l62 31v58l-62 -31Z" fill="#dce9dd"/><circle cx="670" cy="207" r="12" fill="#f4d0a9"/><path d="M652 242q20 -42 43 1" fill="#e5a9b8"/><path d="M636 169l70 36v63l-70 -35Z" fill="none" stroke="#d4a89b" stroke-width="3"/><path d="M645 245q24 -20 49 0" fill="none" stroke="#fff7ee" stroke-width="3"/><circle cx="682" cy="215" r="3" fill="#fffaf2"/></g>
 <!-- floor rug -->
 <path d="M310 390L498 295L695 394L505 495Z" fill="#e8bdca" opacity=".5" stroke="#f8e7e7" stroke-width="5"/>
 <path d="M350 390L498 316L655 394L505 470Z" fill="none" stroke="#fff4ef" stroke-width="3" opacity=".8"/>
+<g pointer-events="none"><ellipse cx="390" cy="432" rx="150" ry="32" fill="#835b69" opacity=".15" filter="url(#contact)"/><ellipse cx="705" cy="453" rx="106" ry="23" fill="#835b69" opacity=".13" filter="url(#contact)"/></g>
 <!-- sofa -->
 <g class="hot" data-name="软软的粉色沙发" filter="url(#shadow)">
  <path d="M260 333l126 -64 130 65v65l-130 68 -126 -66Z" fill="#c77f96"/>
@@ -235,7 +250,7 @@ main.season-winter{background:radial-gradient(ellipse at 50% 45%,#f8fbff 0,#e8ed
  <path d="M292 344l89 -45 38 20 -89 47Z" fill="#fff0ed"/>
  <path d="M401 320l78 39 -38 20 -78 -39Z" fill="#e7a9ba"/>
  <path d="M274 418l112 58 125 -65" fill="none" stroke="#b9758d" stroke-width="5" opacity=".55"/>
-</g>
+<path d="M278 339l108 -55 108 55 -108 57Z" fill="url(#sofaVelvet)" opacity=".45"/><path d="M285 354l101 52 100 -51M267 406l119 62 119 -61" fill="none" stroke="#fff0e9" stroke-width="2" opacity=".72"/><path d="M302 333l64 -32 40 19 -65 34Z" fill="#fff8ef" stroke="#e8c9c5" stroke-width="2"/><path d="M409 321l59 30 -34 18 -59 -30Z" fill="url(#plaid)" stroke="#ebc5c9" stroke-width="2"/><path d="M297 329l57 -28M418 322l49 25" stroke="#fff" stroke-width="2" opacity=".5"/><path d="M267 421l13 7M501 420l14 -7" stroke="#a97388" stroke-width="4" stroke-linecap="round"/></g>
 <!-- coffee table -->
 <g class="hot" data-name="茶几和小点心" filter="url(#shadow)">
  <path d="M430 405l100 -51 112 56 -101 53Z" fill="#f1d4bc" stroke="#c99c78" stroke-width="3"/>
@@ -243,22 +258,22 @@ main.season-winter{background:radial-gradient(ellipse at 50% 45%,#f8fbff 0,#e8ed
  <path d="M458 421l5 52M607 412l-5 53" stroke="#b78368" stroke-width="9" stroke-linecap="round"/>
  <ellipse cx="525" cy="401" rx="25" ry="11" fill="#fff" opacity=".8"/><path d="M506 396q18 -25 37 0q-18 16 -37 0" fill="#e8aebe"/><circle cx="523" cy="389" r="5" fill="#d88b9b"/>
  <path d="M558 397q14 -22 28 0q-14 12 -28 0" fill="#c7d9b9"/>
-</g>
+<path d="M446 410l84 -43 90 45 -84 44Z" fill="none" stroke="#d6b497" stroke-width="2"/><path d="M466 427l48 -24M538 448l47 -24" stroke="#cda788" stroke-width="2" opacity=".35"/><ellipse cx="524" cy="393" rx="21" ry="7" fill="#fffaf3"/><path d="M510 392q15 -18 30 0l-5 9h-20Z" fill="#fff4df" stroke="#dca4a9" stroke-width="1.5"/><circle cx="524" cy="380" r="5" fill="#d76f80"/><circle cx="518" cy="384" r="2" fill="#fbe2e5"/><path d="M558 391l9 -12 9 12Z" fill="#fff5df"/><circle cx="568" cy="378" r="3" fill="#f0a7a8"/></g>
 <!-- kitchen counter -->
-<g class="hot" data-name="厨房"><path d="M600 310l115 -58 67 34 -115 60Z" fill="#fff8ef" stroke="#e3c8bd" stroke-width="3"/><path d="M600 310v62l67 35v-61Z" fill="#e8c6bc"/><path d="M667 348l115 -62v62l-115 59Z" fill="#d6aaa2"/><path d="M617 310l99 -50 45 23 -99 51Z" fill="#c99c78"/><rect x="665" y="295" width="40" height="20" rx="7" fill="#a8c8cb" transform="rotate(-27 665 295)"/><path d="M630 325l25 -13M632 342l24 -13" stroke="#fff" stroke-width="3" opacity=".7"/></g>
+<g class="hot" data-name="厨房"><path d="M600 310l115 -58 67 34 -115 60Z" fill="#fff8ef" stroke="#e3c8bd" stroke-width="3"/><path d="M600 310v62l67 35v-61Z" fill="#e8c6bc"/><path d="M667 348l115 -62v62l-115 59Z" fill="#d6aaa2"/><path d="M617 310l99 -50 45 23 -99 51Z" fill="#c99c78"/><rect x="665" y="295" width="40" height="20" rx="7" fill="#a8c8cb" transform="rotate(-27 665 295)"/><path d="M630 325l25 -13M632 342l24 -13" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M601 315l65 34 115 -61" fill="none" stroke="#fff9ed" stroke-width="3"/><path d="M614 328l42 22v41l-42 -22Z" fill="#f5dfd2" opacity=".5"/><path d="M681 352l87 -46v39l-87 47Z" fill="#e4bdaf" opacity=".65"/><path d="M690 361l18 -10M741 333l18 -10" stroke="#fff7e9" stroke-width="3" stroke-linecap="round"/><path d="M675 273q11 -11 22 0" fill="none" stroke="#f9f1e6" stroke-width="3"/><ellipse cx="727" cy="281" rx="13" ry="7" fill="#e1bf9e"/><path d="M714 280q13 -20 26 0" fill="#d9a07f" stroke="#f5e1c8" stroke-width="2"/></g>
 <!-- dining table -->
-<g class="hot" data-name="餐桌"><path d="M625 414l86 -44 87 44 -87 46Z" fill="#e7c4a5" stroke="#bd906f" stroke-width="3"/><path d="M645 420l6 53M770 414l-7 56" stroke="#b58163" stroke-width="9" stroke-linecap="round"/><path d="M690 407q16 -22 31 0q-15 13 -31 0" fill="#f0b8c7"/><circle cx="706" cy="395" r="7" fill="#e49aab"/></g>
+<g class="hot" data-name="餐桌"><path d="M625 414l86 -44 87 44 -87 46Z" fill="#e7c4a5" stroke="#bd906f" stroke-width="3"/><path d="M645 420l6 53M770 414l-7 56" stroke="#b58163" stroke-width="9" stroke-linecap="round"/><path d="M690 407q16 -22 31 0q-15 13 -31 0" fill="#f0b8c7"/><circle cx="706" cy="395" r="7" fill="#e49aab"/><path d="M636 412l75 -38 75 38 -75 41Z" fill="url(#plaid)" opacity=".65"/><path d="M625 416l86 46 87 -46" fill="none" stroke="#fff3df" stroke-width="3"/><ellipse cx="704" cy="405" rx="18" ry="7" fill="#fff7ea"/><path d="M694 404q9 -13 20 0" fill="#f0c6b6"/><circle cx="704" cy="392" r="5" fill="#e3a6b2"/><path d="M740 401l11 -6 9 5 -11 6Z" fill="#fffaf1"/></g>
 <!-- potted plants -->
-<g class="hot" data-name="窗边绿植"><path d="M202 385l35 18 -5 38 -34 -18Z" fill="#d58fa4"/><path d="M217 391q-35 -45 -13 -54q20 17 13 54M222 393q4 -52 30 -42q1 25 -30 42M215 394q-10 -33 -32 -22q1 21 32 22" fill="#91ad8a"/><path d="M206 384q8 -40 27 -33" fill="none" stroke="#66896b" stroke-width="3"/></g>
+<g class="hot" data-name="窗边绿植"><path d="M202 385l35 18 -5 38 -34 -18Z" fill="#d58fa4"/><path d="M217 391q-35 -45 -13 -54q20 17 13 54M222 393q4 -52 30 -42q1 25 -30 42M215 394q-10 -33 -32 -22q1 21 32 22" fill="#91ad8a"/><path d="M206 384q8 -40 27 -33" fill="none" stroke="#66896b" stroke-width="3"/><path d="M199 393l32 17 -4 27 -28 -15Z" fill="#e8a8aa" opacity=".65"/><path d="M218 392q-25 -24-18 -40q21 5 18 40M221 391q15 -43 35 -38q-1 22 -35 38M212 391q-27 -13-27 -29q22 -2 27 29" fill="#81a68b" stroke="#678d72" stroke-width="2"/><path d="M210 383l-12 -23M220 382l24 -23" stroke="#d8e6bd" stroke-width="2" opacity=".65"/></g>
 <!-- floor lamp -->
-<g class="hot" data-name="暖光落地灯"><path d="M744 360v-83" stroke="#b78b70" stroke-width="7"/><path d="M716 280q28 -35 56 0l-10 28h-36Z" fill="#f7d6bd"/><ellipse cx="744" cy="364" rx="28" ry="7" fill="#b78b70"/></g>
+<g class="hot" data-name="暖光落地灯"><path d="M744 360v-83" stroke="#b78b70" stroke-width="7"/><path d="M716 280q28 -35 56 0l-10 28h-36Z" fill="#f7d6bd"/><ellipse cx="744" cy="364" rx="28" ry="7" fill="#b78b70"/><ellipse cx="744" cy="284" rx="66" ry="64" fill="url(#lampHalo)" pointer-events="none"/><path d="M724 282q20 -23 40 0l-6 21h-28Z" fill="#ffe9ca" stroke="#fff7e9" stroke-width="2"/><path d="M742 304v55" stroke="#fff0d6" stroke-width="2" opacity=".7"/></g>
 <!-- Character sprites cut from the approved chibi model sheet -->
 <g class="character hot" data-name="依依">
  <image href="assets/actor-yiyi-v2.png" x="379" y="288" width="101" height="184" preserveAspectRatio="xMidYMax meet"/>
-</g>
+<text class="actor-label" x="429" y="485" text-anchor="middle">依依</text></g>
 <g class="character hot" data-name="哥哥">
  <image href="assets/actor-brother-v2.png" x="462" y="288" width="104" height="184" preserveAspectRatio="xMidYMax meet"/>
-</g>
+<text class="actor-label" x="514" y="485" text-anchor="middle">哥哥</text></g>
 <!-- cat -->
 <g class="pet hot" data-name="奶白色小猫">
  <ellipse cx="348" cy="481" rx="24" ry="6" fill="#a87984" opacity=".2"/>
@@ -267,7 +282,7 @@ main.season-winter{background:radial-gradient(ellipse at 50% 45%,#f8fbff 0,#e8ed
  <path d="M332 434l-1 -8 9 7M360 434l9 -8 1 12" fill="#e8aebe"/>
  <circle cx="342" cy="452" r="2.8" fill="#51434a"/><circle cx="357" cy="452" r="2.8" fill="#51434a"/><path d="M347 458l4 0 -2 4Z" fill="#d88fa0"/>
  <path d="M330 464q-10 16 -17 6" fill="none" stroke="#fff0e6" stroke-width="6" stroke-linecap="round"/>
-</g>
+<path d="M330 459q8 11 20 10q13 0 19 -9" fill="#fffaf1"/><path d="M337 442q9 -7 15 1q7 -8 14 -2" fill="none" stroke="#e7c8c5" stroke-width="2" opacity=".7"/><circle cx="336" cy="455" r="4" fill="#e8b8bd" opacity=".45"/><circle cx="365" cy="455" r="4" fill="#e8b8bd" opacity=".45"/><path d="M346 462q4 4 8 0M331 458l-11 -2M367 458l11 -2" fill="none" stroke="#aa8e8a" stroke-width="1.4" stroke-linecap="round"/><path d="M331 468q-6 8 -15 4" fill="none" stroke="#fff8f0" stroke-width="4" stroke-linecap="round"/></g>
 <!-- dog -->
 <g class="pet hot" data-name="浅棕色小狗">
  <ellipse cx="584" cy="482" rx="25" ry="6" fill="#a87984" opacity=".2"/>
@@ -277,7 +292,7 @@ main.season-winter{background:radial-gradient(ellipse at 50% 45%,#f8fbff 0,#e8ed
  <circle cx="578" cy="451" r="2.8" fill="#51434a"/><circle cx="593" cy="451" r="2.8" fill="#51434a"/><ellipse cx="585" cy="459" rx="4" ry="3" fill="#51434a"/>
  <path d="M576 470q9 7 18 0" fill="none" stroke="#b56f78" stroke-width="2"/>
  <path d="M570 475l30 0 -5 7h-20Z" fill="#d98fa6"/><circle cx="585" cy="478" r="3" fill="#f8e8df"/>
-</g>
+<path d="M567 462q19 16 37 1" fill="#e2b48d" opacity=".55"/><path d="M571 443q13 -8 28 1" fill="none" stroke="#f7dcbd" stroke-width="2" opacity=".8"/><circle cx="575" cy="456" r="4" fill="#edb0a7" opacity=".55"/><circle cx="598" cy="456" r="4" fill="#edb0a7" opacity=".55"/><path d="M584 463q-4 4 -8 1M587 463q4 4 8 1" fill="none" stroke="#745a58" stroke-width="1.5"/><path d="M609 470q15 2 13 -13" fill="none" stroke="#c9946d" stroke-width="6" stroke-linecap="round"/></g>
 <!-- plush toys on sofa arms -->
 <g class="hot" data-name="依依的大灰狼玩偶">
  <ellipse cx="283" cy="333" rx="20" ry="5" fill="#9b7380" opacity=".15"/>
@@ -285,33 +300,42 @@ main.season-winter{background:radial-gradient(ellipse at 50% 45%,#f8fbff 0,#e8ed
  <path d="M270 300l-5 -15 15 7M295 300l8 -14 4 18" fill="#85818a"/><path d="M270 294l-2 -6 8 5M297 294l5 -7 1 10" fill="#d9b7c2"/>
  <circle cx="279" cy="307" r="2.5" fill="#443a42"/><circle cx="291" cy="307" r="2.5" fill="#443a42"/><ellipse cx="285" cy="316" rx="7" ry="5" fill="#d9b7c2"/>
  <path d="M273 325l24 0 -4 7h-16Z" fill="#d98fa6"/>
-</g>
+<path d="M271 316q13 9 26 0" fill="none" stroke="#b6aeb5" stroke-width="2"/><path d="M274 320l22 0" stroke="#e8c2ce" stroke-width="4"/><path d="M274 327q-8 8 -11 -1M297 327q9 7 12 -1" fill="none" stroke="#8a858e" stroke-width="6" stroke-linecap="round"/><circle cx="284" cy="315" r="2" fill="#51434a"/></g>
 <g class="hot" data-name="哥哥的小白兔玩偶">
  <ellipse cx="486" cy="306" rx="18" ry="5" fill="#9b7380" opacity=".15"/>
  <path d="M472 296q-4 -23 14 -25q18 0 20 22v22h-33Z" fill="#fffaf3"/>
  <ellipse cx="477" cy="275" rx="6" ry="19" fill="#fffaf3" transform="rotate(-12 477 275)"/><ellipse cx="494" cy="274" rx="6" ry="19" fill="#fffaf3" transform="rotate(9 494 274)"/>
  <ellipse cx="477" cy="275" rx="2.5" ry="12" fill="#e9b8c4"/><ellipse cx="494" cy="274" rx="2.5" ry="12" fill="#e9b8c4"/>
  <circle cx="481" cy="300" r="2.5" fill="#51434a"/><circle cx="493" cy="300" r="2.5" fill="#51434a"/><path d="M485 305l5 0 -2.5 4Z" fill="#d98fa6"/>
-</g>
+<ellipse cx="483" cy="276" rx="2" ry="11" fill="#f0c6cd" transform="rotate(-12 483 276)"/><path d="M475 310q11 8 23 0" fill="none" stroke="#efd8d7" stroke-width="3"/><path d="M479 315l8 5 8 -5" fill="#e5a4b6"/><path d="M474 307q-7 8 -10 2M500 307q8 8 11 1" fill="none" stroke="#fffaf3" stroke-width="6" stroke-linecap="round"/></g>
 <!-- labels and subtle details -->
-<g font-size="12" fill="#9b7180" font-weight="650"><text x="430" y="500" text-anchor="middle">依依</text><text x="510" y="500" text-anchor="middle">哥哥</text></g>
+
 <g opacity=".75"><path d="M190 490q25 -25 50 0q-25 22 -50 0" fill="#a9c19e"/><circle cx="211" cy="482" r="7" fill="#f2c1cc"/><circle cx="228" cy="490" r="6" fill="#f2c1cc"/><path d="M785 483q25 -25 50 0q-25 22 -50 0" fill="#a9c19e"/><circle cx="806" cy="475" r="7" fill="#f2c1cc"/></g>
-<g id="livingDecorLayer"></g></svg><svg id="bedroomScene" viewBox="105 42 790 565" role="img" aria-label="二楼卧室" style="display:none">
+<g id="livingDecorLayer"></g></svg><svg id="bedroomScene" viewBox="130 35 740 530" role="img" aria-label="二楼卧室" style="display:none">
 <defs>
  <linearGradient id="bFloor" x2="0" y2="1"><stop stop-color="#fff7ef"/><stop offset="1" stop-color="#ead8ce"/></linearGradient>
  <linearGradient id="bWall" x2="0" y2="1"><stop stop-color="#fff1ee"/><stop offset="1" stop-color="#efcbd5"/></linearGradient>
  <linearGradient id="bWood" x2="0" y2="1"><stop stop-color="#e9c8ac"/><stop offset="1" stop-color="#bd906f"/></linearGradient>
  <filter id="bShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#916b78" flood-opacity=".17"/></filter>
+ <linearGradient id="bedroomPlank" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1d7"/><stop offset=".55" stop-color="#e9cbb7"/><stop offset="1" stop-color="#d6aa9d"/></linearGradient>
+ <linearGradient id="quilt" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff4ee"/><stop offset=".55" stop-color="#e9bfc8"/><stop offset="1" stop-color="#bd8298"/></linearGradient>
+ <radialGradient id="bedHalo"><stop stop-color="#ffe5a7" stop-opacity=".58"/><stop offset="1" stop-color="#ffe5a7" stop-opacity="0"/></radialGradient>
+ <pattern id="bedPlaid" width="21" height="21" patternUnits="userSpaceOnUse"><rect width="21" height="21" fill="#f4d9dd"/><path d="M0 5h21M0 15h21M5 0v21M15 0v21" stroke="#c992a5" stroke-width="2" opacity=".45"/></pattern>
+ <clipPath id="bedroomFloorClip"><path d="M160 255L500 85L840 255L500 440Z"/></clipPath>
+
 </defs>
 <ellipse cx="500" cy="572" rx="350" ry="42" fill="#b78f96" opacity=".12"/>
 <g filter="url(#bShadow)">
  <path d="M160 255L500 85L840 255L500 440Z" fill="url(#bFloor)" stroke="#d8b9ae" stroke-width="3"/>
  <path d="M160 255L500 440V535L160 350Z" fill="#d5b2a8"/><path d="M500 440L840 255V350L500 535Z" fill="#bd918e"/>
+<g pointer-events="none" clip-path="url(#bedroomFloorClip)"><path d="M160 255L500 85L840 255L500 440Z" fill="url(#bedroomPlank)"/><path d="M190 255L500 100L810 255M220 270L500 130L780 270M250 285L500 160L750 285M280 300L500 190L720 300M310 315L500 220L690 315M340 330L500 250L660 330M370 345L500 280L630 345" fill="none" stroke="#fff8e8" stroke-width="4" opacity=".27"/></g>
  <path d="M160 255L500 85V290L160 460Z" fill="url(#bWall)" stroke="#dfbac3" stroke-width="2"/>
  <path d="M500 85L840 255V460L500 290Z" fill="#f2d9dd" stroke="#d8b1ba" stroke-width="2"/>
 </g>
+<g pointer-events="none"><path d="M160 450L500 280L840 450" stroke="#fff8ed" stroke-width="8" fill="none"/><path d="M170 460L500 294L830 460" stroke="#b7838e" stroke-width="3" fill="none" opacity=".35"/><path d="M175 260L500 98L825 260" stroke="#fffaf1" stroke-width="4" fill="none" opacity=".55"/><ellipse cx="405" cy="445" rx="190" ry="37" fill="#744d59" opacity=".08" filter="url(#soft)"/></g>
 <!-- window and moonlit view -->
-<g class="hot" data-name="卧室的大窗户"><path d="M250 210L365 152V278L250 337Z" fill="#fffaf4" stroke="#fff" stroke-width="10"/><path d="M260 213L355 165V270L260 319Z" fill="#9eb8ca"/><circle cx="322" cy="210" r="22" fill="#f8e3b4"/><path d="M260 273q28 -40 54 -9q21 -34 41 -8v14l-95 49Z" fill="#738da0" opacity=".65"/><path d="M308 190v114M260 267l95 -48" stroke="#fffaf4" stroke-width="5"/><path d="M238 205q60 -42 136 -67l-4 18q-70 27 -127 66Z" fill="#e8aebe"/></g>
+<g class="hot" data-name="卧室的大窗户"><path d="M250 210L365 152V278L250 337Z" fill="#fffaf4" stroke="#fff" stroke-width="10"/><path d="M260 213L355 165V270L260 319Z" fill="#9eb8ca"/><circle cx="322" cy="210" r="22" fill="#f8e3b4"/><path d="M260 273q28 -40 54 -9q21 -34 41 -8v14l-95 49Z" fill="#738da0" opacity=".65"/><path d="M308 190v114M260 267l95 -48" stroke="#fffaf4" stroke-width="5"/><path d="M238 205q60 -42 136 -67l-4 18q-70 27 -127 66Z" fill="#e8aebe"/><path d="M246 205q-6 58-1 134l18 -9q-8 -76 2 -134Z" fill="#f8dedf" stroke="#fff8ed" stroke-width="2"/><path d="M369 149q-10 63-5 136l17 -9q-8 -68 3 -135Z" fill="#ebc0cd" stroke="#fff8ed" stroke-width="2"/><path d="M275 217l65 -32M278 234l58 -29" stroke="#fff9e8" opacity=".22" stroke-width="3"/></g>
+<g pointer-events="none"><path d="M282 454L413 390L565 467L431 535Z" fill="#f4e8dc" stroke="#e7c9bc" stroke-width="3"/><path d="M302 454L413 402L544 467L431 522Z" fill="#fff8ed" opacity=".8"/><path d="M319 456q80 62 168 40" fill="none" stroke="#e9b9c4" stroke-width="3" opacity=".5"/></g>
 <!-- bed -->
 <g class="hot" data-name="我們的大床" filter="url(#bShadow)">
  <path d="M230 355L390 275L575 370L410 455Z" fill="#d49bad"/>
@@ -320,20 +344,20 @@ main.season-winter{background:radial-gradient(ellipse at 50% 45%,#f8fbff 0,#e8ed
  <path d="M270 326L340 291L390 316L320 352Z" fill="#fffaf5"/><path d="M400 322L460 292L510 318L450 348Z" fill="#fffaf5"/>
  <path d="M230 355L410 455V485L230 390Z" fill="#c4869a"/><path d="M410 455L575 370V400L410 485Z" fill="#b8758c"/>
  <path d="M325 360l28 -14 36 18 -28 14Z" fill="#e9aebe"/><path d="M440 390l24 -13 31 16 -24 13Z" fill="#e9aebe"/>
-</g>
+<path d="M252 330l138 -69 164 83 -144 72Z" fill="url(#quilt)" opacity=".55"/><path d="M278 332l112 -56 135 69 -114 59Z" fill="url(#bedPlaid)" opacity=".68"/><path d="M270 327l70 -35 44 23 -70 36Z" fill="#fffaf1" stroke="#e7ceca" stroke-width="2"/><path d="M399 323l62 -31 50 26 -63 32Z" fill="#fffaf1" stroke="#e7ceca" stroke-width="2"/><path d="M238 382l171 89 157 -82" fill="none" stroke="#fff0e6" stroke-width="3" opacity=".55"/><path d="M254 365l151 79" stroke="#fff9ed" stroke-width="2" opacity=".7"/></g>
 <!-- bedside table and lamp -->
-<g class="hot" data-name="床头柜和小夜灯"><path d="M610 360l78 -40 76 40 -78 41Z" fill="url(#bWood)"/><path d="M610 360v63l76 40v-62Z" fill="#d9b5a2"/><path d="M686 401l78 -41v63l-78 40Z" fill="#b98268"/><path d="M668 316v-45" stroke="#b98c70" stroke-width="6"/><path d="M643 273q25 -34 50 0l-8 23h-34Z" fill="#ffe5c9"/><ellipse cx="668" cy="317" rx="24" ry="6" fill="#c99c78"/><circle cx="668" cy="307" r="4" fill="#f5c86f"/></g>
+<g class="hot" data-name="床头柜和小夜灯"><path d="M610 360l78 -40 76 40 -78 41Z" fill="url(#bWood)"/><path d="M610 360v63l76 40v-62Z" fill="#d9b5a2"/><path d="M686 401l78 -41v63l-78 40Z" fill="#b98268"/><path d="M668 316v-45" stroke="#b98c70" stroke-width="6"/><path d="M643 273q25 -34 50 0l-8 23h-34Z" fill="#ffe5c9"/><ellipse cx="668" cy="317" rx="24" ry="6" fill="#c99c78"/><circle cx="668" cy="307" r="4" fill="#f5c86f"/><ellipse cx="667" cy="279" rx="67" ry="63" fill="url(#bedHalo)" pointer-events="none"/><path d="M614 366l72 37 76 -40" fill="none" stroke="#fff2e3" stroke-width="3"/><path d="M630 384l34 18v25l-34 -18Z" fill="#efcebb" opacity=".6"/><path d="M706 407l36 -19v24l-36 20Z" fill="#a97c6b" opacity=".3"/><circle cx="646" cy="397" r="2" fill="#fff8ee"/></g>
 <!-- vanity / desk -->
-<g class="hot" data-name="依依的小书桌"><path d="M605 230l112 -57 100 51 -112 58Z" fill="#f4dfce" stroke="#d2aa91" stroke-width="3"/><path d="M622 242v73l82 43v-74Z" fill="#d8b5a4"/><path d="M704 284l113 -60v73l-113 61Z" fill="#c18f7a"/><path d="M650 220l62 -31 51 26 -62 32Z" fill="#fff7ef"/><rect x="681" y="203" width="38" height="24" rx="4" fill="#c5dce0" transform="rotate(-27 681 203)"/><path d="M752 217q17 -23 34 -2" fill="none" stroke="#9fb48f" stroke-width="5" stroke-linecap="round"/></g>
+<g class="hot" data-name="依依的小书桌"><path d="M605 230l112 -57 100 51 -112 58Z" fill="#f4dfce" stroke="#d2aa91" stroke-width="3"/><path d="M622 242v73l82 43v-74Z" fill="#d8b5a4"/><path d="M704 284l113 -60v73l-113 61Z" fill="#c18f7a"/><path d="M650 220l62 -31 51 26 -62 32Z" fill="#fff7ef"/><rect x="681" y="203" width="38" height="24" rx="4" fill="#c5dce0" transform="rotate(-27 681 203)"/><path d="M752 217q17 -23 34 -2" fill="none" stroke="#9fb48f" stroke-width="5" stroke-linecap="round"/><path d="M606 233l99 52 111 -60" fill="none" stroke="#fff8ed" stroke-width="3"/><path d="M632 258l55 29v51l-55 -29Z" fill="#eed0c0" opacity=".6"/><path d="M653 217l59 -30 48 24 -59 31Z" fill="#fffaf0" stroke="#cfb1a7" stroke-width="2"/><path d="M676 212l27 -14 38 19 -27 14Z" fill="#b8ced1"/><path d="M741 206l22 -11 7 4 -22 11Z" fill="#e8aeba"/><circle cx="785" cy="217" r="8" fill="#91b493"/><path d="M785 218q-15 -18-8 -25M785 218q3 -27 15 -29" stroke="#68916f" stroke-width="3" fill="none"/></g>
 <!-- bookcase -->
-<g class="hot" data-name="我们的书架"><path d="M180 345l92 -47 0 -150 -92 47Z" fill="#c28e70"/><path d="M190 339l74 -38V160l-74 38Z" fill="#f5e2d5"/><path d="M190 246l74 -38M190 293l74 -38" stroke="#bd8b70" stroke-width="5"/><path d="M200 225l8 -4v-25l-8 4ZM214 218l10 -5v-28l-10 5ZM232 208l9 -5v-24l-9 5ZM199 275l9 -5v-20l-9 5ZM215 267l8 -4v-24l-8 4ZM230 259l10 -5v-20l-10 5Z" fill="#d89eae"/><path d="M203 321l55 -28" stroke="#fff" stroke-width="3"/></g>
+<g class="hot" data-name="我们的书架"><path d="M180 345l92 -47 0 -150 -92 47Z" fill="#c28e70"/><path d="M190 339l74 -38V160l-74 38Z" fill="#f5e2d5"/><path d="M190 246l74 -38M190 293l74 -38" stroke="#bd8b70" stroke-width="5"/><path d="M200 225l8 -4v-25l-8 4ZM214 218l10 -5v-28l-10 5ZM232 208l9 -5v-24l-9 5ZM199 275l9 -5v-20l-9 5ZM215 267l8 -4v-24l-8 4ZM230 259l10 -5v-20l-10 5Z" fill="#d89eae"/><path d="M203 321l55 -28" stroke="#fff" stroke-width="3"/><path d="M190 339l74 -38" stroke="#fff0db" stroke-width="4"/><path d="M203 225l5 -3v-25l-5 3ZM216 218l6 -3v-29l-6 3ZM234 208l5 -2v-25l-5 2ZM203 275l5 -3v-19l-5 2Z" fill="#f9e1b9"/><circle cx="248" cy="304" r="8" fill="#a4b998"/><path d="M248 302v-18" stroke="#6f9970" stroke-width="2"/></g>
 <!-- plushies -->
-<g class="hot" data-name="床边的大灰狼玩偶"><ellipse cx="630" cy="490" rx="28" ry="7" fill="#9b7380" opacity=".15"/><path d="M605 474q-8 -28 18 -34q26 2 31 28l-5 30h-40Z" fill="#85818a"/><path d="M609 450l-4 -18 17 8M642 450l10 -17 3 21" fill="#85818a"/><circle cx="620" cy="466" r="3" fill="#39343d"/><circle cx="638" cy="466" r="3" fill="#39343d"/><ellipse cx="629" cy="476" rx="9" ry="6" fill="#d9b7c2"/></g>
+<g class="hot" data-name="床边的大灰狼玩偶"><ellipse cx="630" cy="490" rx="28" ry="7" fill="#9b7380" opacity=".15"/><path d="M605 474q-8 -28 18 -34q26 2 31 28l-5 30h-40Z" fill="#85818a"/><path d="M609 450l-4 -18 17 8M642 450l10 -17 3 21" fill="#85818a"/><circle cx="620" cy="466" r="3" fill="#39343d"/><circle cx="638" cy="466" r="3" fill="#39343d"/><ellipse cx="629" cy="476" rx="9" ry="6" fill="#d9b7c2"/><path d="M611 478q19 13 37 -1" fill="none" stroke="#e3c6d1" stroke-width="2"/><circle cx="625" cy="475" r="2" fill="#493e46"/><path d="M610 494q19 -5 38 0" stroke="#db9aab" stroke-width="6" fill="none"/><path d="M606 491q-10 10-13 2M649 491q12 7 15 -1" stroke="#85818a" stroke-width="7" fill="none" stroke-linecap="round"/></g>
 <!-- couple standing by bed, exact approved transparent character art -->
-<g class="character hot" data-name="依依"><image href="assets/actor-yiyi-v2.png" x="389" y="296" width="84" height="152" preserveAspectRatio="xMidYMax meet"/></g>
-<g class="character hot" data-name="哥哥"><image href="assets/actor-brother-v2.png" x="447" y="296" width="87" height="152" preserveAspectRatio="xMidYMax meet"/></g>
+<g class="character hot" data-name="依依"><image href="assets/actor-yiyi-v2.png" x="389" y="296" width="84" height="152" preserveAspectRatio="xMidYMax meet"/><text class="actor-label" x="431" y="463" text-anchor="middle">依依</text></g>
+<g class="character hot" data-name="哥哥"><image href="assets/actor-brother-v2.png" x="447" y="296" width="87" height="152" preserveAspectRatio="xMidYMax meet"/><text class="actor-label" x="491" y="463" text-anchor="middle">哥哥</text></g>
 <g class="hot" data-name="卧室小露台"><path d="M770 330l55 -28 48 25 -55 29Z" fill="#f2d7d7" stroke="#fff" stroke-width="4"/><path d="M795 319v-54M837 340v-54M795 265l42 21" stroke="#fff" stroke-width="5"/><path d="M815 285q-15 -22 2 -30q17 10 -2 30M838 298q0 -24 19 -24q2 18 -19 24" fill="#9eb68f"/></g>
-<g font-size="12" fill="#9b7180" font-weight="650"><text x="430" y="462" text-anchor="middle">依依</text><text x="490" y="462" text-anchor="middle">哥哥</text></g>
+
 <g id="bedroomDecorLayer"></g></svg></div>
 <div class="card left"><h3>🩷 我们的小日常</h3><div class="row"><span>小家等级</span><b>Lv. 1</b></div><div class="row"><span>今日星星</span><b id="stars">12 ✦</b></div><div class="row"><span>天气</span><b id="weatherText">晴朗</b></div></div>
 <div class="card right"><h3>🎀 今天想做什么</h3><div class="actions"><button data-msg="抱紧一点，今天也要给依依一个长长的抱抱。"><span>🫂</span>抱抱</button><button data-msg="茶几上有草莓小蛋糕，哥哥给依依切一块。"><span>🍰</span>吃点心</button><button data-msg="把书本摊开，坐在一起慢慢学，不着急。"><span>📚</span>一起学习</button><button data-msg="今天辛苦啦，去软软的床上休息一会儿。"><span>🌙</span>休息</button><button data-msg="猫猫已经蹭过来了，小狗也摇起了尾巴。"><span>🐾</span>陪宠物</button><button data-msg="写下一件今天值得记住的小事，放进我们的回忆盒。"><span>💌</span>写回忆</button><button data-action="hold"><span>🤝</span>牵牵手</button><button data-action="cat"><span>🐱</span>摸摸猫猫</button><button data-action="dog"><span>🐶</span>陪狗狗玩</button><button data-action="sleep"><span>🛏️</span>一起睡觉</button></div></div>
@@ -1101,7 +1125,7 @@ function restoreCharacter(g){const rig=g.querySelector('.actor-rig');if(!rig)ret
 function portraitLayout(){
  const portrait=phonePortrait.matches;
  for(const scene of document.querySelectorAll('#livingScene,#bedroomScene')){
-  scene.setAttribute('viewBox','105 42 790 565');
+  scene.setAttribute('viewBox','130 35 740 530');
   scene.setAttribute('preserveAspectRatio','xMidYMid meet');
   scene.querySelectorAll('.character').forEach(g=>{
    const key='yy-room-position-v2:'+scene.id+':'+(g.dataset.name||'member');
