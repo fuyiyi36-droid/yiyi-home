@@ -1047,8 +1047,7 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 // and build a light-weight character rig from the original approved PNG artwork.
 const artCss=`
 @media(max-width:900px) and (orientation:portrait){
- .scene-wrap>svg{overflow:visible}
- .mobile-room-extension{display:inline}
+ .scene-wrap>svg{width:108%!important;height:auto!important;max-width:none;max-height:none;aspect-ratio:790/565;flex:0 0 auto;overflow:visible}
  .actor-rig{transform-box:fill-box;transform-origin:50% 100%;animation:rig-breathe 4.2s ease-in-out infinite}
  .character[data-name="哥哥"] .actor-rig{animation-delay:-1.9s}
  .actor-head{transform-box:fill-box;transform-origin:50% 86%;animation:head-idle 6.8s ease-in-out infinite}
@@ -1057,9 +1056,9 @@ const artCss=`
  .blink-overlay{opacity:0;transform-box:fill-box;transform-origin:center;animation:eye-blink 5.1s linear infinite}
  .character[data-name="哥哥"] .blink-overlay{animation-delay:-2.3s}
  .actor-shadow{fill:#78616a;opacity:.18;filter:blur(3px)}
- #livingScene .character image,#bedroomScene .character image{transform-box:fill-box;transform-origin:50% 100%;transform:scale(1.05)}
- #bedroomScene .character image{transform:scale(1.22)}
- #livingScene .character .actor-rig,#bedroomScene .character .actor-rig{transform:scaleX(1.818182);transform-box:fill-box;transform-origin:50% 100%}
+ #livingScene .character image,#bedroomScene .character image{transform:none!important}
+
+
  #livingScene .pet,#bedroomScene .pet{filter:drop-shadow(0 5px 3px #725b6638)}
  .character.action-wave .actor-head{animation:wave-head .55s ease-in-out 3}
  .character.action-walk .actor-rig{animation:walk-torso .3s ease-in-out 5}
@@ -1082,31 +1081,6 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 const phonePortrait=matchMedia('(max-width:900px) and (orientation:portrait)');
 const ns='http://www.w3.org/2000/svg';
 function svgNode(tag,attrs={}){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el}
-function addRoomExtensions(scene){
- if(scene.querySelector('.mobile-room-extension'))return;
- const id=scene.id,defs=scene.querySelector('defs');
- const ext=svgNode('g',{class:'mobile-room-extension','aria-hidden':'true'});
- ext.innerHTML=`<defs>
-  <linearGradient id="${id}-tallwall" x2="0" y2="1"><stop stop-color="#fff7f3"/><stop offset=".7" stop-color="#f5dfe1"/><stop offset="1" stop-color="#efd1d7"/></linearGradient>
-  <linearGradient id="${id}-deepfloor" x2="0" y2="1"><stop stop-color="#f0dcd2"/><stop offset="1" stop-color="#dfc1b6"/></linearGradient>
-  <radialGradient id="${id}-sunbeam"><stop stop-color="#fff8e8" stop-opacity=".9"/><stop offset="1" stop-color="#fff8e8" stop-opacity="0"/></radialGradient>
-  <pattern id="${id}-panels" width="74" height="86" patternUnits="userSpaceOnUse"><path d="M3 0v86M71 0v86M4 79h67" fill="none" stroke="#d9b7bd" stroke-opacity=".22" stroke-width="1"/><circle cx="37" cy="31" r="1.3" fill="#dfbdc4" opacity=".28"/></pattern>
- </defs>
- <path d="M150 -240H850V395L500 610 150 395Z" fill="url(#${id}-tallwall)"/>
- <path d="M170 258L500 -210L500 95Z" fill="#f8e8e4" opacity=".9"/>
- <path d="M500 -210L830 258L500 95Z" fill="#f3dfe1" opacity=".92"/>
- <path d="M150 -210H850V258L500 95 150 258Z" fill="url(#${id}-panels)" opacity=".54"/>
- <ellipse cx="506" cy="158" rx="290" ry="355" fill="url(#${id}-sunbeam)" opacity=".64"/>
- <path d="M170 360L500 545 830 360 830 654 500 846 170 654Z" fill="url(#${id}-deepfloor)"/>
- <path d="M170 399L500 582 830 399M170 474L500 657 830 474M170 550L500 733 830 550M170 625L500 808 830 625" fill="none" stroke="#bd9a91" stroke-opacity=".17" stroke-width="2"/>
- <path d="M267 456L500 586 733 456M215 506L500 666 785 506M188 570L500 744 812 570" fill="none" stroke="#fff8ef" stroke-opacity=".27" stroke-width="2"/>
- <ellipse cx="500" cy="741" rx="240" ry="52" fill="#fff2ea" opacity=".38"/>
- <path d="M500 696q-130-54-240 13 112 84 240 10 125 74 240-10-109-67-240-13Z" fill="#e5bac6" opacity=".18"/>
- <ellipse cx="500" cy="756" rx="182" ry="22" fill="#b1848c" opacity=".08"/>`;
- if(defs?.nextSibling)scene.insertBefore(ext,defs.nextSibling);else scene.insertBefore(ext,scene.firstChild);
- let art=scene.querySelector(':scope > .mobile-portrait-art');
- if(!art){art=svgNode('g',{class:'mobile-portrait-art'});scene.insertBefore(art,ext);while(art.nextSibling)art.appendChild(art.nextSibling)}
-}
 function rigCharacter(g){
  if(g.querySelector('.actor-rig'))return;
  const img=g.querySelector('image');if(!img)return;
@@ -1126,21 +1100,15 @@ function sceneId(g){return g.ownerSVGElement.id}
 function restoreCharacter(g){const rig=g.querySelector('.actor-rig');if(!rig)return;const img=rig.querySelector('image');const shadow=g.querySelector('.actor-shadow');if(img)g.insertBefore(img,shadow||rig);rig.remove();shadow?.remove();g.ownerSVGElement.querySelectorAll('clipPath[id^="'+g.ownerSVGElement.id+'-head-"]').forEach(x=>x.remove())}
 function portraitLayout(){
  const portrait=phonePortrait.matches;
- const stage=document.querySelector('main'),stageBox=stage?.getBoundingClientRect();
- const artWidth=550,artStretch=1.12,artHeight=stageBox?.width&&stageBox?.height?artWidth*stageBox.height/(stageBox.width*artStretch):800;
- const artTop=460-artHeight/2;
  for(const scene of document.querySelectorAll('#livingScene,#bedroomScene')){
-  addRoomExtensions(scene);
-  scene.setAttribute('viewBox',portrait?`145 ${artTop.toFixed(2)} ${artWidth} ${artHeight.toFixed(2)}`:'105 42 790 565');
-  scene.setAttribute('preserveAspectRatio',portrait?'none':'xMidYMid meet');
-  scene.querySelector(':scope > .mobile-portrait-art')?.setAttribute('transform',portrait?'translate(120 0) scale(.55 1)':'');
+  scene.setAttribute('viewBox','105 42 790 565');
+  scene.setAttribute('preserveAspectRatio','xMidYMid meet');
   scene.querySelectorAll('.character').forEach(g=>{
    const key='yy-room-position-v2:'+scene.id+':'+(g.dataset.name||'member');
-   if(portrait){rigCharacter(g);if(!localStorage.getItem(key)){const spread=scene.id==='bedroomScene'?38:22;const side=g.dataset.name==='依依'?-spread:(g.dataset.name==='哥哥'?spread:0);const y=g.dataset.name==='依依'||g.dataset.name==='哥哥'?0:28;g.setAttribute('transform',`translate(${side} ${y})`)}}
+   if(portrait){rigCharacter(g);if(!localStorage.getItem(key)){const spread=scene.id==='bedroomScene'?14:10;const side=g.dataset.name==='依依'?-spread:(g.dataset.name==='哥哥'?spread:0);g.setAttribute('transform','translate('+side+' 0)')}}
    else {restoreCharacter(g);if(!localStorage.getItem(key))g.removeAttribute('transform')}
   });
-  scene.querySelectorAll('.mobile-room-extension').forEach(g=>g.style.display=portrait?'inline':'none');
-  scene.querySelectorAll('.pet').forEach(g=>{const key='yy-room-position-v2:'+scene.id+':'+(g.dataset.name||'member');if(portrait&&!localStorage.getItem(key)){const cat=g.dataset.name?.includes('猫'),dog=g.dataset.name?.includes('狗');if(cat)g.setAttribute('transform','translate(-12 25)');if(dog)g.setAttribute('transform','translate(26 38)')}else if(!portrait&&!localStorage.getItem(key))g.removeAttribute('transform')});
+  scene.querySelectorAll('.pet').forEach(g=>{const key='yy-room-position-v2:'+scene.id+':'+(g.dataset.name||'member');if(portrait&&!localStorage.getItem(key)){const cat=g.dataset.name?.includes('猫'),dog=g.dataset.name?.includes('狗');if(cat)g.setAttribute('transform','translate(-18 8)');if(dog)g.setAttribute('transform','translate(34 18)')}else if(!portrait&&!localStorage.getItem(key))g.removeAttribute('transform')});
  }
 }
 portraitLayout();phonePortrait.addEventListener?.('change',portraitLayout);window.addEventListener('resize',portraitLayout,{passive:true});
@@ -1166,14 +1134,14 @@ group('🐾 人物与宠物',interactions.concat(careButtons));
 group('☁️ 天气和时间',[proxy('切换季节','#season'),proxy('切换天气','#weather'),proxy('切换昼夜','#night')]);
 group('📚 小家和纪念',[proxy('生活手账','#journalButton'),proxy('我们的日常','#lifeButton'),proxy('衣帽间','#wardrobeButton'),proxy('装饰小家','#shopButton'),proxy('回忆盒','#memo')]);
 const zoomRow=document.createElement('div');zoomRow.className='mobile-zoom';zoomRow.innerHTML='<button aria-label="缩小场景">−</button><span>双指捏合也可以缩放场景</span><button aria-label="放大场景">＋</button><button aria-label="重置场景缩放">↺</button>';drawer.append(zoomRow);
-let zoom=Math.max(.85,Math.min(1.8,Number(localStorage.getItem('yy-scene-zoom-v1'))||1));
-function setZoom(n,persist=true){zoom=Math.max(.85,Math.min(1.8,n));sceneWrap?.style.setProperty('--scene-zoom',zoom);if(persist)localStorage.setItem('yy-scene-zoom-v1',String(zoom));if(drawer.classList.contains('open'))$('.mobile-zoom span',drawer).textContent=`场景缩放 ${Math.round(zoom*100)}% · 双指捏合缩放`}
+let zoom=Math.max(.85,Math.min(1.8,Number(localStorage.getItem('yy-scene-zoom-v2'))||1));
+function setZoom(n,persist=true){zoom=Math.max(.85,Math.min(1.8,n));sceneWrap?.style.setProperty('--scene-zoom',zoom);if(persist)localStorage.setItem('yy-scene-zoom-v2',String(zoom));if(drawer.classList.contains('open'))$('.mobile-zoom span',drawer).textContent=`场景缩放 ${Math.round(zoom*100)}% · 双指捏合缩放`}
 setZoom(zoom);const zoomButtons=$$('.mobile-zoom button',drawer);zoomButtons[0].addEventListener('click',()=>setZoom(zoom-.15));zoomButtons[1].addEventListener('click',()=>setZoom(zoom+.15));zoomButtons[2].addEventListener('click',()=>setZoom(1));
 // 双指缩放场景；进入捏合时先结束单指拖动，避免和人物移动冲突。
 const points=new Map();let pinch=null;
 main?.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===2){const [a,b]=[...points.values()];pinch={distance:Math.hypot(a.x-b.x,a.y-b.y),zoom};const dragged=$('.dragging',main);if(dragged){const firstId=[...points.keys()][0];dragged.dispatchEvent(new PointerEvent('pointercancel',{pointerId:firstId,bubbles:true}));try{dragged.releasePointerCapture(firstId)}catch{}}e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false});
 main?.addEventListener('pointermove',e=>{if(!pinch||!points.has(e.pointerId))return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});const [a,b]=[...points.values()];setZoom(pinch.zoom*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(1,pinch.distance),false);e.preventDefault();e.stopImmediatePropagation()},{capture:true,passive:false});
-function finishPointer(e){if(!points.has(e.pointerId))return;if(pinch){e.preventDefault();e.stopImmediatePropagation()}points.delete(e.pointerId);if(points.size<2){pinch=null;localStorage.setItem('yy-scene-zoom-v1',String(zoom))}}
+function finishPointer(e){if(!points.has(e.pointerId))return;if(pinch){e.preventDefault();e.stopImmediatePropagation()}points.delete(e.pointerId);if(points.size<2){pinch=null;localStorage.setItem('yy-scene-zoom-v2',String(zoom))}}
 main?.addEventListener('pointerup',finishPointer,{capture:true,passive:false});main?.addEventListener('pointercancel',finishPointer,{capture:true,passive:false});
 window.addEventListener('resize',()=>{if(!matchMedia('(max-width:900px)').matches)closeDrawer()},{passive:true});
 })();
