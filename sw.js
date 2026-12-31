@@ -1,5 +1,5 @@
-const VERSION='yiyi-home-bedtime-20261231-4';
-const FILES=['./','./index.html','./classic.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',...['bedtime','arch','bake','pair','petArt','petals','room','single','spring','walks','yard'].map(n=>'./lantern/'+n+'.webp'),...['actor-brother-v2','actor-yiyi-v2','actor-brother','actor-yiyi'].map(n=>'./assets/'+n+'.png')];
+const VERSION='yiyi-home-morning-20270101-5';
+const FILES=['./','./index.html','./classic.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',...['morning','bedtime','arch','bake','pair','petArt','petals','room','single','spring','walks','yard'].map(n=>'./lantern/'+n+'.webp'),...['actor-brother-v2','actor-yiyi-v2','actor-brother','actor-yiyi'].map(n=>'./assets/'+n+'.png')];
 const paths=new Set(FILES.map(k=>new URL(k,self.registration.scope).pathname));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(VERSION);
