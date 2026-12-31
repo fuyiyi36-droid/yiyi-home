@@ -105,6 +105,13 @@ body.immersive #stage>.top,body.immersive #stage>#special,body.immersive #stage>
  @media(orientation:portrait) and (max-height:815px){main{width:min(100%,max(278px,calc(75dvh - 176px)));gap:7px;padding-block:8px}#bar .hint{display:none}#talk{min-height:56px;padding-block:8px;font-size:13px}}
  @media(orientation:portrait) and (max-height:620px){main{width:min(100%,max(254px,calc(75dvh - 158px)));gap:6px;padding-block:6px}#talk{font-size:12px}}
  .pillowArt{background:linear-gradient(0deg,#4a202b22,transparent),url('./lantern/bedtime.webp') center 50% / cover;aspect-ratio:2.35;border-radius:18px;margin-bottom:14px}.pillowArt.sunrise{background-image:url('./lantern/morning.webp')}.pillowText{text-align:left;font-size:16px;line-height:1.65}
+ 
+ .toastBoard{border:1px solid #e3bfa6;border-radius:20px;background:repeating-linear-gradient(90deg,#fcdfd54d 0 18px,transparent 18px 36px),repeating-linear-gradient(0deg,#f4bcaf40 0 18px,transparent 18px 36px),#fff7e9;display:grid;justify-items:center;padding:5px}
+ #toastPad{width:min(100%,42vh,370px);height:auto;display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-touch-callout:none}
+ .inks{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0 5px;gap:5px}
+ #content .inks button{padding:9px 1px;min-height:44px;font-size:14px;border:1px solid transparent}
+ #content .inks button[aria-pressed=true]{background:#fff8e6;border-color:#a04749;color:#78373a}
+ .inks i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;box-shadow:0 0 0 1px #6f3a3155,inset 0 2px 3px #ffffff77}
  </style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"></head><body>
 <div id=wall></div><main>
 <section id=stage><div id=boot role=status><b>依依和哥哥的小家</b><progress id=meter max=10 value=0></progress><small>正在点亮窗边的灯…</small></div><button id=screenclose data-a=zenEnd hidden>退出</button><button id=shutter aria-label="拍照" data-a=zenShot hidden></button><canvas id=scene width=768 height=1024 aria-label="窗下的小家，点人物、猫狗、窗户或家具互动。也可以打开日常菜单。" tabindex=0></canvas>
@@ -202,7 +209,7 @@ function firePaint(c,list){
 let frozen=false;
 function stopShow(){sparks=[];startAt=null;frozen=false}
 function startShow(lastOnly=false){dissolve();
- hide();hunt=false;clue();st.room=2;st.dawn=false;st.weather=4;st.light=0;st.pose=5;st.pos[2][4]=[384,795];clock();stopShow();
+ hide();leaveCloseup();hunt=false;clue();st.room=2;st.dawn=false;st.weather=4;st.light=0;st.pose=5;st.pos[2][4]=[384,795];clock();stopShow();
  if(st.slow||lastOnly){stillLife();frozen=true}
  else{
  startAt=since();
@@ -222,6 +229,7 @@ function ignite(x,y){
 }
 function chip(){
  let b=$('special');b.hidden=hunt||!!st.focus||st.room===0;
+ if(atTable(st)){b.dataset.a=st.brunch.bites===4?'tableMenu':'slice';b.textContent=st.brunch.bites===4?'早餐后，去哪儿？':(st.brunch.bites%2?'喂哥哥一块':'尝一块吐司')+'　·　'+(4-st.brunch.bites)+'/4';return}
  if(inBed(st)&&st.dawn){b.dataset.a='rise';b.textContent='☀　一起下床';return}
  if(st.room===1){b.dataset.a=st.pose===4?'wake':'sleep';b.textContent=st.pose===4?'☀　一起起床':'☾　一起上床睡觉';return}
  if(st.room===4){b.dataset.a=wingCount<0?'plot':'stopWing';b.textContent=wingCount<0?'✿　我的花圃':'寻蝶 '+wingCount+' / 4　×';return}b.dataset.a=st.room===2?'festival':'bakery';b.textContent=st.room===2?'✧　湖畔烟花':'♡　两个人的烘焙坊';
@@ -293,7 +301,7 @@ function kitchenPage(){
  (stepCake===0?row(...cakeNames.map((s,i)=>optional('mix:'+i,s,mix===i)))+small('挑个口味吧。你来选，我负责把它烤得香喷喷的。')+btn('toBake','送进烤箱','main wide'):
  stepCake===1?row(...garnish.map((s,i)=>optional('fruit:'+i,s,topper===i)))+small('刚出炉的'+cakeNames[mix]+'蛋糕。喜欢哪一种装饰？')+row(btn('stepBack','换蛋糕胚'),btn('nextCake','开始装饰','main')):
  '<p id=pieces></p>'+row(btn('stepBack','重选'),btn('unplace','撤回'),btn('ring','围一圈'))+btn('serve','端上桌，一起尝尝','main wide'))+
- btn('recipes','翻开甜点手册　·　'+st.kitchenBook.length+' / 9','wide'));
+ btn('breakfast','给你画一片吐司','wide')+btn('recipes','翻开甜点手册　·　'+st.kitchenBook.length+' / 9','wide'));
  function paint(){
  const c=$('cake').getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,480,300);drawCake(c,stepCake===1?{...a,p:[[190,112],[240,97],[290,112]]}:a);
  if($('pieces'))$('pieces').textContent='点蛋糕表面放'+garnish[topper]+'　'+crumbs.length+' / 12'
@@ -324,6 +332,7 @@ function serve(a){
 
 const diner=['烤箱旁边的手套有一只不见了。小狗，先把爪子挪开让我看看。','依依，今天想吃什么？我给你留了最后一颗草莓。','锅里的水开了。你把杯子递给我，我给你冲一杯热可可。','玻璃上有一层白雾。我画了个千，给你留半扇窗。'];
 function hello(){
+ if(atTable(st))return say(st.brunch.bites===4?'最后一块也吃光了。我们去花园走走？':'回来啦，吐司还在盘子里，点一下分着吃。');
  const h=new Date().getHours(),gone=Date.now()-(st.lastVisit||0);
  if(inBed(st)&&st.dawn)return say('醒了呀。被子上的信封还在，点一下就能读。');if(inBed(st))return say('被窝还是暖的。轻点被子可以开关灯，睡醒了就点下方起床。');if(st.focus)return say('书签还在这儿。你回来啦，我们按自己的节奏读下去。');if(st.lastVisit&&gone>3600000)return say(gone>20*3600000?'依依回来啦。老位置还给你留着，来，先让我抱一下。':h<6?'这么晚还醒着呀。把灯调暗一点，陪你坐会儿。':'回来啦，依依。想听听刚才厨房里发生了什么吗？点点冰箱看看。');
  if(st.room===4)say(st.grove.book.length?gardenTalk[1]:gardenTalk[0]);else if(st.room===2)say(st.dawn?'依依，春天的第一阵风来了。陪我在露台坐一会儿。':'依依，点一下夜空试试。哪儿开第一朵烟花，听你的。');
@@ -334,7 +343,7 @@ function markVisit(){st.lastVisit=Date.now();save()}
 let whim=0,bonusPose=-1;
 function life(){
  countdown();chip();updateGarden();
- if(document.body.classList.contains('immersive')||wingCount>=0||document.hidden||dlg.open||drag||hunt||st.focus||st.slow||st.quiet||startAt!==null||since()<quietUntil||st.pose===4){bonusPose=-1;return}
+ if(atTable(st)||document.body.classList.contains('immersive')||wingCount>=0||document.hidden||dlg.open||drag||hunt||st.focus||st.slow||st.quiet||startAt!==null||since()<quietUntil||st.pose===4){bonusPose=-1;return}
  if(bonusPose!==-1){if(since()>bonusPose+7){bonusPose=-1;quietUntil=since()+47}return}
  whim++;bonusPose=since();let cat=whim%2===1,petName=st.names[cat?0:1];
  const acts=[
@@ -586,7 +595,7 @@ function updateWalk(t){
  }
  if(t>=start+len+.12){patrol=null;walkerTime=t+11;captureMoment('walk','第一次一起散步');save()}
 }
-function stroll(){leaveBed();
+function stroll(){leaveCloseup();
  dissolve();let roomId=st.room;hide();st.live=true;st.pose=0;st.slow=false;st.pos[roomId][0]=[160,731];st.pos[roomId][1]=[380,725];
  walkTo(461,751);clock();say('点点脚下的空地，想去哪儿咱们一起走。点我的眼镜，我会偏头看你。')
 }
@@ -681,7 +690,7 @@ function captureMoment(id,title,pic){
 }
 function moments(offset=0){
  let list=st.memories,first=Math.max(0,Math.min(offset||0,list.length-1));
- page('memories:'+first,'回忆簿 · '+list.length+' 个瞬间',small('初次散步、拥抱、花开和烟花都会自动收好。点开照片可以另存。')+
+ page('memories:'+first,'回忆簿 · '+list.length+' 个瞬间',small('第一次散步、一起入睡和手绘早餐都会自动收好。点开照片可以另存。')+
  '<div class="duo keeps">'+list.slice(first,first+8).map((a,j)=>btn('recall:'+(first+j),'<canvas data-past='+(first+j)+' width=192 height=256></canvas><b>'+esc(a.title)+'</b><small>'+esc(a.shot.date)+'</small>','choice')).join('')+'</div>'+
  row(first?btn('memories:'+Math.max(0,first-8),'更新的'):'',list.length>first+8?btn('memories:'+(first+8),'更早的'):'')+
  row(btn('album','手动相册'),btn('backupfile','备份全部存档','main'))+small('回忆不会按时间清除。清理浏览器或更换设备前，记得备份。'))
@@ -698,6 +707,8 @@ function transfer(){
 
 
  function normalize(a){
+ if(!safeSlice(a.brunch)||!atTable(a))delete a.brunch;
+ for(const p of [...a.album,...(Array.isArray(a.memories)?a.memories.map(m=>m.shot):[])])if(p&&!safeSlice(p.brunch))delete p.brunch;
  if(a.pillowPost)a.pillowPost=Array.isArray(a.pillowPost)?a.pillowPost.filter(p=>p&&typeof p.d==='string'&&typeof p.text==='string'&&Number.isInteger(p.n)&&p.n>=0&&p.n<4):[];
  if(typeof a.sealed!=='string')delete a.sealed;
  if(!Number.isFinite(a.lampUntil)||a.dawn||!inBed(a))delete a.lampUntil;
@@ -834,6 +845,144 @@ function dot(c,x,y,r,col){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col
 function glow(c,x,y,r,a,col='255,194,78'){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+col+','+a+')');g.addColorStop(1,'rgba('+col+',0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
 function star(c,x,y,r,color='#fff1b3'){c.beginPath();c.moveTo(x,y-r);for(let i=1;i<=4;i++){let a=i*Math.PI/2;c.quadraticCurveTo(x,y,x+Math.sin(a)*r,y-Math.cos(a)*r)}c.fillStyle=color;c.fill()}
 const bedtimeArt=pic('./lantern/bedtime.webp');
+const tableArt=pic('./lantern/breakfast.webp');
+const spreads=['草莓酱','巧克力','香草奶油'],syrup=['#cd3047','#683221','#fff7d9'],shine=['#ff9b8a','#af7360','#fff'];
+let ink=0,doodle=[],lastBite=-99,tableSpark=-99;
+function safeSlice(a){
+ return a&&Number.isInteger(a.bites)&&a.bites>=0&&a.bites<=4&&Array.isArray(a.lines)&&a.lines.length<=32&&a.lines.every(l=>Array.isArray(l)&&l.length>=3&&l.length<=701&&l.length%2===1&&Number.isInteger(l[0])&&l[0]>=0&&l[0]<=2&&l.every(n=>Number.isInteger(n)&&Math.abs(n)<=220))&&a.lines.reduce((n,l)=>n+l.length,0)<=1660
+}
+function atTable(s){return s.room===3&&s.pose===2&&!!s.brunch}
+function inkHeart(){
+ const l=[ink];
+ for(let i=0;i<=64;i++){
+  const u=i*Math.PI/32;l.push(Math.round(94*Math.sin(u)**3),Math.round(-6*(13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u))-20))
+ }
+ return l
+}
+function bread(c,lines,bites=0){
+ if(bites>=4)return;
+ c.save();
+ if(bites){
+  c.beginPath();
+  for(let j=bites;j<4;j++)c.rect(j%2?1:-190,j>1?1:-190,189,189);
+  c.clip()
+ }
+ const crust=new Path2D('M-132 -73 C-179 -133 -88 -160 0 -148 C88 -160 179 -133 132 -73 L131 102 Q131 130 102 130 L-102 130 Q-131 130 -131 102 Z');
+ c.lineJoin='round';c.lineCap='round';
+ for(let y of [10,0]){
+  c.save();c.translate(0,y);c.lineWidth=9;c.strokeStyle=y?'#8c4023':'#bb5a26';c.stroke(crust);
+  const g=c.createRadialGradient(-10,-5,14,0,0,154);
+  g.addColorStop(0,'#ffedaf');g.addColorStop(.68,'#fed58a');g.addColorStop(.91,'#efa344');g.addColorStop(1,'#bc5821');
+  c.fillStyle=y?'#bf642a':g;c.fill(crust);c.restore()
+ }
+ c.clip(crust);
+ for(let i=0;i<420;i++){
+  const x=144*Math.sin(i*7.1),y=(i*79.86)%295-151;
+  oval(c,x,y,1+i%4,.9+i%3,i%2?'#a440121d':'#fff9c64d')
+ }
+ for(const l of lines){
+  c.save();c.translate(0,3);c.beginPath();c.moveTo(l[1],l[2]);c.lineTo(l[1]+.01,l[2]);
+  for(let i=3;i<l.length;i+=2)c.lineTo(l[i],l[i+1]);
+  c.strokeStyle='#813d2b60';c.lineWidth=19;c.stroke();c.translate(0,-3);
+  c.strokeStyle=syrup[l[0]];c.lineWidth=16;c.stroke();
+  c.strokeStyle=shine[l[0]];c.lineWidth=3;c.globalAlpha=.65;c.stroke();c.restore()
+ }
+ c.restore()
+}
+function toastPainter(){
+ page('breakfast','给你画一片吐司',
+ '<div class="toastBoard"><canvas id="toastPad" aria-label="手绘吐司，也可以用下方爱心印章" width="800" height="640"></canvas></div>'+
+ '<div class="inks">'+spreads.map((v,i)=>'<button data-a="ink:'+i+'" aria-pressed="'+(ink===i)+'"><i style="background:'+syrup[i]+'"></i>'+v+'</button>').join('')+'</div>'+
+ small('用手指在吐司上画画，换一种酱就能换颜色。')+
+ row(btn('stamp','♡ 盖爱心'),btn('undoInk','撤一笔'),btn('clearInk','重画'))+
+ btn('plate','端上桌，一起吃','wide main'))
+ const pad=$('toastPad'),c=pad.getContext('2d');let pid=null;
+ function draw(){
+  c.setTransform(2,0,0,2,400,330);c.clearRect(-200,-165,400,320);
+  c.save();c.shadowColor='#692a184d';c.shadowBlur=25;c.shadowOffsetY=10;oval(c,0,0,131,122,'#8e4b27');c.restore();
+  bread(c,doodle)
+ }
+ function trace(e){
+  if(pid!==e.pointerId)return;
+  const r=pad.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*400/r.width-200),y=Math.round((e.clientY-r.top)*320/r.height-165);
+  let l=doodle[doodle.length-1];
+  if(Math.abs(x)>142||y>132||y< -149||!l||l.length>699||doodle.reduce((sum,a)=>sum+a.length,0)>1658)return;
+  if(l.length>1&&Math.hypot(x-l[l.length-2],y-l[l.length-1])<3)return;
+  l.push(x,y);draw()
+ }
+ pad.onpointerdown=e=>{
+  if(pid!==null)return;
+  if(doodle.length>=32||doodle.reduce((n,l)=>n+l.length,0)>1657)return toast('这片画满啦，可以撤一笔或端上桌。');
+  pid=e.pointerId;pad.setPointerCapture(pid);doodle.push([ink]);trace(e)
+ };
+ pad.onpointermove=trace;
+ pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+  if(e.pointerId!==pid)return;pid=null;if(doodle.at(-1)?.length===1)doodle.pop()
+ };
+ draw()
+}
+function serveBreakfast(){
+ const meal={lines:doodle.length?doodle:[inkHeart()],bites:0};
+ if(!safeSlice(meal))return toast('画得太满啦，请撤一笔再试。');
+ if(!tableArt.naturalWidth){if(tableArt.complete)tableArt.src=tableArt.src;return toast('餐桌还在准备，稍后再点一下。')}
+ dissolve();leaveCloseup();hide();hunt=false;st.room=3;st.pose=2;st.weather=2;st.dawn=true;st.light=0;
+ st.brunch=meal;doodle=[];lastBite=tableSpark=-99;clue();
+ captureMoment('brunch','第一份手绘早餐');
+ log('一起吃手绘吐司');clock();say('先尝一颗草莓。吐司切成四块了，点盘子，咱们一人一块。')
+}
+const tableWords=['第一块给你。嘴角沾到一点，别动，我帮你擦。','轮到我了。嗯，边边烤得脆脆的，正好。','这一块留给你。果酱画得这么漂亮，真有点舍不得吃。','最后一块我吃啦。等我洗完盘子，咱们去花园转一圈？'];
+function shareBreakfast(){
+ if(!atTable(st))return;
+ if(st.brunch.bites>=4)return tableMenu();
+ say(tableWords[st.brunch.bites++]);lastBite=since();clock()
+}
+function tableMenu(){
+ const n=st.brunch.bites;
+ page('tableMenu',n===4?'盘子空啦':'窗边的早餐',
+ (n<4?btn('slice',(n%2?'喂哥哥一块':'尝一块吐司')+'　·　还剩 '+(4-n)+' 块','wide main'):btn('room4','牵手去花园','wide main'))+
+ row(btn('photo','拍合照'),btn('clink','碰一碰杯子'))+
+ row(btn('breakfast','再做一片'),btn('room3','收好盘子'))+btn('bakery','去烤蛋糕','wide'))
+}
+const bakedToast=new WeakMap();
+function bakedLayer(meal){
+ let entry=bakedToast.get(meal);
+ if(entry&&entry.n===meal.bites)return entry.canvas;
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=360;
+ const b=canvas.getContext('2d');b.translate(180,180);bread(b,meal.lines,meal.bites);
+ bakedToast.set(meal,{n:meal.bites,canvas});return canvas
+}
+function breakfastView(c,s,t,ui){
+ c.save();
+ if(!tableArt.complete||!tableArt.naturalWidth){
+  c.fillStyle='#693f39';c.fillRect(0,0,768,1024);c.fillStyle='#fff2dc';c.font='28px system-ui';c.textAlign='center';
+  c.fillText(tableArt.complete?'点这里，再摆一次餐桌':'正在摆早餐…',384,512);c.restore();return
+ }
+ c.drawImage(tableArt,0,0,768,1024);if(s.slow)t=1;
+ for(let x of [116,659]){
+  for(let j=0;j<3;j++){
+   const f=(t*.36+j/3)%1,y=626-126*f,u=x+Math.sin(j*8+t)*16,q=14*Math.cos(t+j);
+   c.beginPath();c.moveTo(u,y);c.bezierCurveTo(u+q,y-15,u-q,y-31,u,y-53);c.strokeStyle='rgba(255,248,225,'+(.56*Math.sin(f*Math.PI))+')';c.lineWidth=4+4*f;c.lineCap='round';c.stroke()
+  }
+ }
+ for(let j=0;j<14;j++)star(c,178+j*31,124+Math.sin(j*2+t*.43)*68,2+2*Math.sin(j+t*1.79),'#fffde6cc');
+ const n=s.brunch.bites;
+ if(n<4){
+  c.save();c.translate(384,795);c.scale(.97,.67);c.rotate(-.075);
+  c.shadowColor='#81371b45';c.shadowBlur=13;c.shadowOffsetY=7;
+  c.drawImage(bakedLayer(s.brunch),-180,-180);
+  c.restore()
+ }
+ if(ui&&!s.slow){
+  for(const [start,x,y] of [[lastBite,395,755],[tableSpark,389,425]]){
+   const f=(t-start)/1.35;if(f<0||f>=1)continue;
+   for(let j=-1;j<=1;j++){
+    c.save();c.globalAlpha=Math.sin(Math.PI*f);c.translate(x+j*(18+70*f),y-f*(127+j*35));c.font='38px serif';c.fillStyle='#c1414a';c.fillText('♥',-16,0);c.restore()
+   }
+  }
+ }
+ c.restore()
+}
+
 const dawnArt=pic('./lantern/morning.webp');
 const goodMornings=[
  '昨晚你把手缩进了袖口，今天早上又从被子里伸出来，刚好落在我掌心。\n\n依依，早。今天的第一件好事，已经被我捡到了。',
@@ -884,6 +1033,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)lampTick()
 function bedsideControl(){
  const bed=inBed(st),b=$('outOrPillow');
  b.dataset.a=bed?'pillow':'walk';b.textContent=bed?(st.dawn?'枕边信':'睡前时光'):'一起散步';
+ if(st.room===3){
+  b.dataset.a=atTable(st)?'tableMenu':'breakfast';b.textContent=atTable(st)?'早餐桌':'画吐司';
+  $('tip').textContent=atTable(st)?'点盘子分吐司，点杯子碰杯，点草莓尝一口':'点「画吐司」一起吃早餐，也可以烤蛋糕';
+  if(atTable(st)){$('season').innerHTML=icon('sun');$('season').title='收好盘子，回到厨房';$('season').setAttribute('aria-label',$('season').title)}
+ }
  if(!bed)return;
  $('tip').textContent=st.dawn?'点被子上的信封，拆开枕边信':'点枕头说晚安，点被子开关灯';
  $('season').title=st.dawn?'再睡一会儿':st.light===2?'点亮床头灯':'关掉床头灯';
@@ -918,11 +1072,13 @@ function bedView(c,s,t,ui){
  c.restore()
 }
 function inBed(s){return s.room===1&&s.pose===4}
-function leaveBed(){
+function leaveCloseup(){
+ delete st.brunch;
  if(!inBed(st))return;
  delete st.lampUntil;st.pose=0;st.animals=[0,0];st.light=0;
 }
 function render(c,s,t,ui=false){
+ if(atTable(s)&&(bakedToast.has(s.brunch)||safeSlice(s.brunch)))return breakfastView(c,s,t,ui);
  if(inBed(s))return bedView(c,s,t,ui);
  let bed=s.room,w=s.weather;if(s.slow)t=2;
  c.save();if(bed===4)arbor(c,s,t,ui);else if(bed===2){outdoors(c,s,t);if(!s.dawn)firePaint(c,ui?fireworksAt():s.flowers||[])}else if(bed===3)bakePaint(c,s,t);else{
@@ -970,13 +1126,19 @@ function loop(t){if((t-last>(st.slow?400:32)||drag)&&(!dlg.open||flash>t/1000)){
 function pos(e){let b=C.getBoundingClientRect();return [(e.clientX-b.left)/b.width*768,(e.clientY-b.top)/b.height*1024]}
 function hit(x,y){return boxes(st).reverse().find(o=>Math.abs(o.x-x)<.47*o.w&&y>o.y-o.h&&y<o.y+5)}
 function spotAt(x,y){return spots[st.room].map(([a,b],i)=>[Math.hypot(a-x,b-y),i]).sort((a,b)=>a[0]-b[0])[0]}
-let sceneTap=false;document.addEventListener('pointerdown',e=>{sceneTap=e.target===C},true);document.addEventListener('click',e=>{if(sceneTap&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation()}sceneTap=false},true);C.onpointerdown=e=>{if(document.body.classList.contains('immersive')){goZen(false);return}if(!ready||drag)return;let [x,y]=pos(e),o=hit(x,y),[d,i]=spotAt(x,y);if(hunt||inBed(st))o=null;drag={x,y,id:o?.id,o,i,d,moved:false,pid:e.pointerId};C.setPointerCapture(e.pointerId)}
+let sceneTap=false;document.addEventListener('pointerdown',e=>{sceneTap=e.target===C},true);document.addEventListener('click',e=>{if(sceneTap&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation()}sceneTap=false},true);C.onpointerdown=e=>{if(document.body.classList.contains('immersive')){goZen(false);return}if(!ready||drag)return;let [x,y]=pos(e),o=hit(x,y),[d,i]=spotAt(x,y);if(hunt||inBed(st)||atTable(st))o=null;drag={x,y,id:o?.id,o,i,d,moved:false,pid:e.pointerId};C.setPointerCapture(e.pointerId)}
 C.onpointermove=e=>{if(!drag||drag.pid!==e.pointerId)return;let [x,y]=pos(e),{o}=drag,dx=x-drag.x,dy=y-drag.y;if(!o||Math.hypot(dx,dy)<9&&!drag.moved)return;if(o.id<2)patrol=null;drag.moved=true;let v=st.pos[st.room][o.id];v[0]=clamp(o.x+dx,o.w/2+2,766-o.w/2);v[1]=clamp(o.y+dy,o.id===2||o.id===3?605:631,966)}
 C.onpointerup=e=>{if(!drag||drag.pid!==e.pointerId)return;let {i,d,moved,o,x,y}=drag;drag=null;
  if(moved){
  let p=st.pos[st.room];if(!st.pose&&o.id<2&&Math.abs(p[0][0]-p[1][0])<91&&Math.abs(p[0][1]-p[1][1])<95){pose(1);say('再靠近一点，正好可以抱住。');return}
  save();return}
  if(hunt)return catchStar(i,d);
+ if(atTable(st)){
+  if(tableArt.complete&&!tableArt.naturalWidth){tableArt.src=tableArt.src;return}
+  if(y>590&&(x<175||x>593)&&y<730)act('clink');
+  else if(y>635&&x>145&&x<623)shareBreakfast();
+  else act('berryBite');return
+ }
  if(inBed(st)){
   const im=st.dawn?dawnArt:bedtimeArt;
   if(im.complete&&!im.naturalWidth){im.src=im.src;return}
@@ -995,10 +1157,10 @@ C.onpointerup=e=>{if(!drag||drag.pid!==e.pointerId)return;let {i,d,moved,o,x,y}=
 C.onpointercancel=()=>{drag=null;save()};C.onkeydown=e=>{if(e.key==='Enter')act('daily')};
 
 document.querySelector('main').inert=true;
-for(const img of [bedtimeArt,dawnArt])img.addEventListener('load',()=>{
+for(const img of [bedtimeArt,dawnArt,tableArt])img.addEventListener('load',()=>{
   if(!ready||!dlg.open)return;
   if(current.startsWith('memories:'))moments(+current.split(':')[1]);
-  if(shot&&$('photo')&&inBed(shot))drawPhoto(shot)
+  if(shot&&$('photo')&&(inBed(shot)||atTable(shot)))drawPhoto(shot)
  });
 const scenes=[arch,petals,oven,walks,petArt,yard,sun,bg,single,pairs];
 Promise.all(scenes.map(im=>im.decode().then(()=>$('meter').value++))).then(()=>{
@@ -1015,8 +1177,8 @@ let backdrop=false;dlg.addEventListener('pointerdown',e=>{backdrop=e.target===dl
 function page(k,title,html){backdrop=false;if(k!=='festival')armed=false;if(current&&current!==k&&dlg.open)historyStack.push(current);current=k;$('back').hidden=!historyStack.length;$('back').innerHTML='←';$('title').textContent=title;$('content').innerHTML=html;$('notice').textContent='';if(!dlg.open)dlg.showModal();dlg.scrollTop=0;previews()}
 function previews(){if(!ready)return;document.querySelectorAll('canvas[data-tile]').forEach(a=>{let i=+a.dataset.tile,r=i<6?cut[i]:duos[i-6];a.width=270;a.height=220;blit(a.getContext('2d'),i<6?single:i>=10?walks:pairs,r,135,215,207)})}
 const choice=(k,num,t,on=false)=>btn(k,'<canvas aria-hidden=true data-tile='+num+'></canvas>'+t,on?'choice on':'choice');
-function room(r){dissolve();leaveBed();hide();st.room=r;if(r!==2&&!(r===4&&st.pose===8)&&[5,7,8].includes(st.pose))st.pose=2;captureMoment('room'+r,['壁炉前的暖光','月亮照进了卧室','湖畔的两个人','第一次走进厨房','走进樱花秘园'][r]);clock();say(r===4?(st.grove.book.length?gardenTalk[1]:gardenTalk[0]):r===3?diner[1]:r===2?(st.dawn?'依依，花瓣落到你肩上了。先别拍掉，我想给你拍张照。':'我把望远镜架好了。点右边的镜筒，来连一颗只属于咱俩的星。'):r?'拖鞋摆在床边。要写手账，还是先来读一小段故事？':st.dawn?'窗台上有一束刚剪的花。挑一朵，夹在手账里吧。':'壁炉还热着呢。小猫把地毯最暖和的那一块占了。');clue()}
-function pose(i){dissolve();hide();leaveBed();
+function room(r){dissolve();leaveCloseup();hide();st.room=r;if(r!==2&&!(r===4&&st.pose===8)&&[5,7,8].includes(st.pose))st.pose=2;captureMoment('room'+r,['壁炉前的暖光','月亮照进了卧室','湖畔的两个人','第一次走进厨房','走进樱花秘园'][r]);clock();say(r===4?(st.grove.book.length?gardenTalk[1]:gardenTalk[0]):r===3?diner[1]:r===2?(st.dawn?'依依，花瓣落到你肩上了。先别拍掉，我想给你拍张照。':'我把望远镜架好了。点右边的镜筒，来连一颗只属于咱俩的星。'):r?'拖鞋摆在床边。要写手账，还是先来读一小段故事？':st.dawn?'窗台上有一束刚剪的花。挑一朵，夹在手账里吧。':'壁炉还热着呢。小猫把地毯最暖和的那一块占了。');clue()}
+function pose(i){dissolve();hide();leaveCloseup();
  if(i===4){hunt=false;st.room=1;st.dawn=false;st.weather=0;st.light=0;clue()}
  st.pose=i;if(i===7){st.weather=1;st.room=2}else if(i===8){if(st.room!==4)st.room=2;st.dawn=true;st.weather=2;st.light=0}else if(i===5){st.room=2;st.dawn=false;st.weather=0;st.light=0}if(i===4)st.animals=[4,4];else if(st.animals.every(n=>n===4))st.animals=[0,0];
  if(i===7||i===8){let tag='letter'+(i-6);if(!st.flags[tag]){st.flags[tag]=true;toast('红邮筒里有一张新明信片。')}}if(i===1)award('hug');if(i>0){st.pos[st.room][4]=[384,795];st.pos[st.room][2]=[124,851];st.pos[st.room][3]=[643,850]}
@@ -1037,7 +1199,7 @@ const storyBook=[
 ['失物招领','小狗在地毯下面找到一张小纸条，上面写着“今天的勇气”。它叼着纸条跑遍屋子，最后停在依依脚边。\n\n“早就用完啦。”依依说。\n\n小狗把纸条翻过来，背面还有一行歪歪扭扭的字。\n\n“可以反复使用。第一次，敲一敲门。第二次，点开回复。第三次，明天再想。”'],
 ['午夜钟表匠','家里有两只很固执的钟，一只每到整点就往前跳一格，另一只见它跳，也非要跟着跳。\n\n终于有一天，它们开始从 99 一起跳到 88、77。两只钟高兴极了，依依却气坏了。\n\n后来哥哥在它们中间安了扇小门。只有个位走到零，才准它过去敲一次门。\n\n这一回，两只钟总算肯乖乖地，陪她数完一天了。']];
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
-function snapshot(){return JSON.parse(JSON.stringify({live:!!st.live,garden:st.room===4?gardenView():null,vase:st.room<2&&st.grove.shelf===st.room?st.grove.display:null,dessert:st.room===3?st.dessert:null,flowers:st.room===2&&!st.dawn?fireworksAt():[],animals:petPoses(),constellation:st.constellation,slow:st.slow,dawn:st.dawn,room:st.room,pose:st.pose,pos:st.pos,look:st.look,light:st.light,weather:st.weather,decor:st.decor,date:day(),t:st.slow?2:performance.now()/1000}))}
+function snapshot(){return JSON.parse(JSON.stringify({brunch:atTable(st)?st.brunch:undefined,live:!!st.live,garden:st.room===4?gardenView():null,vase:st.room<2&&st.grove.shelf===st.room?st.grove.display:null,dessert:st.room===3?st.dessert:null,flowers:st.room===2&&!st.dawn?fireworksAt():[],animals:petPoses(),constellation:st.constellation,slow:st.slow,dawn:st.dawn,room:st.room,pose:st.pose,pos:st.pos,look:st.look,light:st.light,weather:st.weather,decor:st.decor,date:day(),t:st.slow?2:performance.now()/1000}))}
 function photo(o,idx=-1){
  shot=o;page(idx<0?'photo':'view:'+idx,'阁楼拍立得','<canvas id=photo width=840 height=1180></canvas>'+row(idx<0?btn('keep','放进相册','main'):btn('drop:'+idx,'移出相册'),btn('exportpic','保存 PNG'))+small('合照保存画面、题字和日期。若手机无法直接下载，可点“查看大图”再长按保存。')+btn('bigpic','查看大图','wide'));
  if(idx<0){$('photo').insertAdjacentHTML('afterend','<input id="caption" maxlength="16" placeholder="给这张照片写一句话（选填）">');$('caption').value=o.caption||'';$('caption').oninput=e=>{o.caption=e.target.value.slice(0,16);drawPhoto(o)}}drawPhoto(o)}
@@ -1212,9 +1374,9 @@ function act(action){
  case 'pause':if(st.focus){let a=st.focus;if(a.end){a.left=remaining();a.end=0}else a.end=Date.now()+a.left*1000;save();tick();focusPage()}break;
  case 'stop':if(confirm('提前结束不会累计这段时间，确定结束？')){st.focus=null;save();tick();focusPage()}break;
  case 'room0':case 'room1':case 'room2':case 'room3':case 'room4':room(+k.slice(-1));break;
- case 'next':{if(inBed(st)){act(st.dawn?'unseal':'murmur');break}let list=st.room===4?gardenTalk:st.room===3?diner:st.room===2?balcony:sayings;say(list[++qi%list.length])}break;
+ case 'next':{if(atTable(st)){act('berryBite');break}if(inBed(st)){act(st.dawn?'unseal':'murmur');break}let list=st.room===4?gardenTalk:st.room===3?diner:st.room===2?balcony:sayings;say(list[++qi%list.length])}break;
  case 'sound':changeSound();break;
- case 'season':if(inBed(st)){act(st.dawn?'sleep':'nightlamp');break}st.dawn=!st.dawn;st.weather=st.dawn?2:0;st.light=0;clock();say(st.room===4?(st.dawn?'看，春风刚好吹到你那边。':'我把花房的灯点亮了。今晚一起等雪吧。'):st.room===2?(st.dawn?'抬头看看，樱花都开了。':'月亮出来了，一起看星星吧。'):st.dawn?'阳光把地毯晒暖了。今天起得早的奖励，是第一块草莓吐司。':'灯开好了。依依，到窗边来看雪。');break;
+ case 'season':if(atTable(st)){room(3);break}if(inBed(st)){act(st.dawn?'sleep':'nightlamp');break}st.dawn=!st.dawn;st.weather=st.dawn?2:0;st.light=0;clock();say(st.room===4?(st.dawn?'看，春风刚好吹到你那边。':'我把花房的灯点亮了。今晚一起等雪吧。'):st.room===2?(st.dawn?'抬头看看，樱花都开了。':'月亮出来了，一起看星星吧。'):st.dawn?'阳光把地毯晒暖了。今天起得早的奖励，是第一块草莓吐司。':'灯开好了。依依，到窗边来看雪。');break;
 
  case 'play':case 'nap':case 'quiet':hide();st.animals[i]=k==='play'?2:k==='nap'?4:0;st.mood[i]=Math.min(100,st.mood[i]+3);say(k==='play'?(i?'接到啦！这颗球暂时归我了。':'线头在爪子底下，不许偷看。'):k==='nap'?'呼……呼……':'坐好啦，今天拍照要看镜头。',st.names[i]);save();break;
  case 'cards':if(historyStack.includes('cards')){historyStack=historyStack.slice(0,historyStack.indexOf('cards'));current=''}postcards();break;
@@ -1235,8 +1397,8 @@ function act(action){
  case 'daily':page(k,'今天想怎么待在一起？',(inBed(st)?(st.dawn?btn('rise','一起下床','wide'):btn('wake','一起起床','wide')):btn('sleep','☾　一起上床睡觉','wide'))+btn('dateNight','今晚约会　·　选一段小故事','wide main')+(pillowPost().length?btn('postBox','枕边信匣','wide'):'')+'<div class=duo>'+[5,6,7,8,1,2,3,4].map(n=>choice('pose:'+n,n+5,poses[n],st.pose===n)).join('')+'</div><p></p>'+row(btn('pose:0','分开走走'),btn('closet','换衣服'),btn('photo','拍合照'))+small('双人动作有专属衣服。切回“分开走走”可单独拖动，把两人拉到一起会抱抱。')+row(btn('story','读小故事'),btn('focus','共读计时')));break;
  case 'pose':pose(i);break;
  case 'closet':page(k,'两个人的衣柜','<h3>依依</h3><div class=duo>'+choice('look:0',0,'奶油格裙',!st.look[0])+choice('look:1',3,'兔兔睡衣',st.look[0])+'</div><h3>哥哥</h3><div class=duo>'+choice('look:2',1,'深色衬衫',!st.look[1])+choice('look:3',4,'燕麦毛衣',st.look[1])+'</div>'+small('点一套就会换好，两个人的衣服可以自由搭配。')+btn('stand','穿好啦，回房间','wide main'));break;
- case 'look':leaveBed();clock();st.look[Math.floor(i/2)]=i%2;st.pose=0;save();act('closet');break;
- case 'stand':leaveBed();clock();st.pose=0;save();hide();say('来，站近一点，给今天这身搭配拍张照吧。');break;
+ case 'look':leaveCloseup();clock();st.look[Math.floor(i/2)]=i%2;st.pose=0;save();act('closet');break;
+ case 'stand':leaveCloseup();clock();st.pose=0;save();hide();say('来，站近一点，给今天这身搭配拍张照吧。');break;
  case 'sleep':pose(4);break;
  case 'nightlamp':if(inBed(st)&&!st.dawn){hide();delete st.lampUntil;st.light=st.light===2?0:2;clock();say(st.light===2?'晚安，依依。被角掖好了，手给我牵着。':'灯开啦。你看，两个小家伙都挤到床尾来了。')}break;
  case 'pillow':if(inBed(st))pillowMenu();break;
@@ -1256,8 +1418,17 @@ function act(action){
   hide();say('收好啦。等你醒来，我们一起拆。');break
  }
  case 'wake':wakeTogether();break;
- case 'rise':dissolve();leaveBed();hide();clock();say('拖鞋放好啦。要去厨房一起做早饭吗？');break;
- case 'breakfast':room(3);break;
+ case 'rise':dissolve();leaveCloseup();hide();clock();say('拖鞋放好啦。要去厨房一起做早饭吗？');break;
+ case 'breakfast':toastPainter();break;
+ case 'ink':ink=i;toastPainter();break;
+ case 'stamp':if(safeSlice({bites:0,lines:[...doodle,inkHeart()]})){doodle.push(inkHeart());toastPainter()}else toast('画满了，先撤一笔吧。');break;
+ case 'undoInk':doodle.pop();toastPainter();break;
+ case 'clearInk':doodle=[];toastPainter();break;
+ case 'plate':serveBreakfast();break;
+ case 'tableMenu':if(atTable(st))tableMenu();break;
+ case 'slice':hide();shareBreakfast();break;
+ case 'clink':hide();tableSpark=since();say('叮。今天第一杯牛奶，敬两个终于起床的瞌睡虫。');break;
+ case 'berryBite':tableSpark=since();say(['张嘴，啊——这颗是我挑了半天，最红的那颗。','就一口呀？那剩下半颗归我了。','别动，嘴角还有一点草莓汁。'][qi++%3]);break;
  case 'unseal':if(pillowPost().length)pillowMail(i||0);else pillowMenu();break;
  case 'postBox':page(k,'枕边信匣',pillowPost().map((p,j)=>btn('unseal:'+j,esc(p.d)+'　·　'+(p.text?'两个人的信':'哥哥的早安信'),'wide')).join('')||small('第一次一起醒来，就会有信。'));break;
  case 'story':page(k,'床头的三本小书',storyBook.map(([t],j)=>btn('book:'+j,'0'+(j+1)+'　'+t,'wide')).join('')+btn('pose:3','一起坐下来读书','wide main'));break;
@@ -1266,15 +1437,15 @@ function act(action){
  case 'rename':page(k,'猫和狗的名字',st.names.map((n,j)=>'<label>'+(j?'小狗':'小猫')+'<input maxlength=10 id=name'+j+' value="'+esc(n)+'"></label>').join('')+btn('setnames','记下名字','wide main'));break;
  case 'setnames':st.names=st.names.map((n,j)=>$('name'+j).value.trim()||n);save();act('back');break;
  case 'pet':case 'feed':hide();pet(i,k==='feed');break;
- case 'menu':page(k,'小家 · 0307','<div class=duo>'+[['studio','时光照相馆'],['zen','沉浸拍照'],['legacy','回旧家'],['cards','湖畔邮局'],['plot','我的花圃'],['cardshelf','花笺抽屉'],['festival','湖畔烟花'],['bakery','两人烘焙坊'],['recipes','甜点手册'],['winterletter','跨年信'],['scope','露台望远镜'],['wish','我们的愿望'],['focus','一起读书'],['daily','双人动作'],['closet','衣帽间'],['weather','窗外与灯光'],['hunt','找星星'],['tasks','日常与装饰'],['album','我们的相册'],['story','读小故事'],['logs','小家足迹'],['backup','存档与设置']].map(x=>btn(...x)).join('')+'</div>'+btn('reset','让人物和猫狗回到原位','wide')+small('点屋里的光点探索家具。点小动物摸摸头，点两个人换动作，拖动可调整位置。')+item('猜一猜','哥哥是千，依依是北。合在一起是什么字？',btn('secret','填答案')));break;
+ case 'menu':page(k,'小家 · 0307','<div class=duo>'+[['studio','时光照相馆'],['zen','沉浸拍照'],['legacy','回旧家'],['cards','湖畔邮局'],['plot','我的花圃'],['cardshelf','花笺抽屉'],['festival','湖畔烟花'],['breakfast','手绘早餐'],['bakery','两人烘焙坊'],['recipes','甜点手册'],['winterletter','跨年信'],['scope','露台望远镜'],['wish','我们的愿望'],['focus','一起读书'],['daily','双人动作'],['closet','衣帽间'],['weather','窗外与灯光'],['hunt','找星星'],['tasks','日常与装饰'],['album','我们的相册'],['story','读小故事'],['logs','小家足迹'],['backup','存档与设置']].map(x=>btn(...x)).join('')+'</div>'+btn('reset','让人物和猫狗回到原位','wide')+small('点屋里的光点探索家具。点小动物摸摸头，点两个人换动作，拖动可调整位置。')+item('猜一猜','哥哥是千，依依是北。合在一起是什么字？',btn('secret','填答案')));break;
  case 'secret':page(k,'门牌背后','<input id=word placeholder="写一个字" maxlength=2>'+btn('check','打开暗格','wide main'));break;
  case 'check':if($('word').value.trim()!=='乖'){toast('千写在上面，北写在下面。');break}if(!st.flags.key){st.flags.key=true;st.stars+=7;clock()}page('gift','给我的小乖','<div class=paper>你把千和北叠成一个字，我把你那句话写在了小家的门牌背后。\n\n有时你还没想好要做什么，先喊了一声“哥哥”。我很喜欢这时候。\n\n因为下一句可以是任何事。\n\n郁见初</div>'+small('第一次打开暗格，收到 7 颗星星。'));break;
  case 'gift':act('menu');break;
  case 'reset':st.pos=[homePos(),homePos(),homePos(),homePos(),homePos()];hide();save();say('大家都回来啦。');break;
  case 'fire':case 'weather':page('weather','窗外与灯光','<h3>窗前景色</h3>'+row(...skies.map((v,j)=>optional('sky:'+j,st.dawn&&j===4?'晴天':v,st.weather===j)))+'<h3>屋里的灯</h3>'+row(...lights.map((v,j)=>optional('light:'+j,v,st.light===j)))+small('点房间右上角的太阳或月亮，就能在春晨和冬夜之间切换。')+btn('sound','环境声 · 点此切换','wide')+btn('close','去窗边看看','wide main'));break;
- case 'sky':case 'light':if(k==='light')delete st.lampUntil;st[k==='sky'?'weather':'light']=i;clock();act('weather');break;
+ case 'sky':case 'light':if(atTable(st))delete st.brunch;if(k==='light')delete st.lampUntil;st[k==='sky'?'weather':'light']=i;clock();act('weather');break;
  case 'tea':hide();say('把杯子捧好。今天有热可可，棉花糖藏在最下面。');burst(420,518,'✦');break;
- case 'hunt':if(inBed(st)){leaveBed();clock()}hide();if(done.find){say('今天的三颗星都找到了，明天再来看看它们换了什么地方。');break}wingCount=-1;hunt=true;clue();say('跟着地毯下方的提示找三颗大星星。点提示条可以暂停。');break;
+ case 'hunt':if(inBed(st)||atTable(st)){leaveCloseup();clock()}hide();if(done.find){say('今天的三颗星都找到了，明天再来看看它们换了什么地方。');break}wingCount=-1;hunt=true;clue();say('跟着地毯下方的提示找三颗大星星。点提示条可以暂停。');break;
  case 'clue':hunt=false;clue();say('找到的星星已经收好，下次接着找。');break;
  case 'tasks':page(k,'星星口袋 · '+st.stars+' ✦',Object.entries(labels).map(([a,t])=>item(t,done[a]?'已收到星星':'今天可收 '+(a==='find'?6:3)+' 颗星',done[a]?'✓':btn(({hug:'hug',pet:'pets',memo:'journal',find:'hunt',photo:'photo',study:'focus'})[a],'去看看'))).join('')+'<h3>小小装饰铺</h3>'+decor.map(([a,t,n],j)=>item(t,a in st.decor?'已收藏':n+' ✦',btn('shop:'+j,a in st.decor?(st.decor[a]?'收好':'摆出'):'兑换'))).join('')+small('星星只在小家里用，每项奖励每天领一次。'));break;
  case 'shop':{let [a,t,n]=decor[i];if(!(a in st.decor)){if(st.stars<n){toast('还差 '+(n-st.stars)+' 颗星星。');break}st.stars-=n}st.decor[a]=!st.decor[a];clock();hide();say(t+(st.decor[a]?'已经摆好啦。':'收进柜子啦。'));break}
@@ -1282,7 +1453,7 @@ function act(action){
  case 'photo':if(ready){photo(snapshot());flash=performance.now()/1000+.3}break;
  case 'view':photo(st.album[i],i);break;
  case 'bigpic':{let a=document.createElement('img');a.src=$('photo').toDataURL();a.style.width='100%';page('picture','长按保存合照','');$('content').append(a);break}
- case 'keep':if(st.album.length>=60){toast('相册已有 60 张，请先导出并移出几张。');break}st.album.unshift(shot);captureMoment('photo'+day(),'今天的第一张合照',shot);log('把「'+poses[shot.pose]+'」放进相册');hide();award('photo');say('照片在相册里了。点「小家」里的相册，随时可以翻出来。');break;
+ case 'keep':if(st.album.length>=60){toast('相册已有 60 张，请先导出并移出几张。');break}st.album.unshift(shot);captureMoment('photo'+day(),'今天的第一张合照',shot);log('把「'+(atTable(shot)?'手绘早餐':poses[shot.pose])+'」放进相册');hide();award('photo');say('照片在相册里了。点「小家」里的相册，随时可以翻出来。');break;
  case 'drop':if(confirm('从本地相册移出这张合照？')){st.album.splice(i,1);save();historyStack=[];current='';act('album')}break;
  case 'exportpic':$('photo').toBlob(b=>{if(b)download(b,'我们_'+shot.date+'_'+poses[shot.pose]+'.png')});award('photo');break;
  case 'album':page(k,'我们的相册',btn('memories','翻看自动记录的回忆','wide')+btn('studio','排成一张纪念卡','wide')+btn('photo','拍一张新照片','wide main')+(st.album.length?'<div class=duo>'+st.album.map((p,j)=>btn('view:'+j,'<canvas data-img='+j+' width=192 height=256></canvas>'+esc(p.date)+' · '+poses[p.pose],'choice')).join('')+'</div>':small('先拍一张照片，再按“放进相册”。')));document.querySelectorAll('[data-img]').forEach(a=>{let c=a.getContext('2d'),o=st.album[+a.dataset.img];c.scale(.25,.25);render(c,o,o.t)});break;
@@ -1321,7 +1492,7 @@ $('upload').onchange=async e=>{
  if(!backupBefore())return;patrol=null;stopShow();photoSet=[];inscription='';available=[];stems=[];dedication='';bow=0;wingCount=-1;stepCake=0;crumbs=[];st=normalize(z.state);wishDraft='';starPage=0;writingDay=maildate=writing=draft=focusMood='';hunt=false;clue();hide();clock();say('欢迎回来。你的东西，还是放在熟悉的地方。')
  }catch{toast('没有读懂这个文件，请选本版存档或旧版另存的信件。')}
 }
-if(!inBed(st))captureMoment('room'+st.room,['壁炉前的暖光','月亮照进了卧室','湖畔的两个人','第一次走进厨房','走进樱花秘园'][st.room]);
+if(!inBed(st)&&!atTable(st))captureMoment('room'+st.room,['壁炉前的暖光','月亮照进了卧室','湖畔的两个人','第一次走进厨房','走进樱花秘园'][st.room]);
  hello();markVisit();clock();setInterval(()=>{if(st.tasks.d!==day()){clock();clue()}},30000)
 
 
