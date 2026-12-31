@@ -1,1 +1,27 @@
-const CACHE='yiyi-home-v8';const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./assets/actor-yiyi-v2.png','./assets/actor-brother-v2.png'];self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('yiyi-home-')&&k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match('./index.html'))))});
+const VERSION='yiyi-home-studio-20261231-1';
+const FILES=['./','./index.html','./classic.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',...['arch','bake','pair','petArt','petals','room','single','spring','walks','yard'].map(n=>'./lantern/'+n+'.webp'),...['actor-brother-v2','actor-yiyi-v2','actor-brother','actor-yiyi'].map(n=>'./assets/'+n+'.png')];
+const paths=new Set(FILES.map(k=>new URL(k,self.registration.scope).pathname));
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(VERSION);
+ await cache.addAll(FILES.map(url=>new Request(new URL(url,self.registration.scope),{cache:'reload'})));
+ await self.skipWaiting()
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key.startsWith('yiyi-home-')&&key!==VERSION)await caches.delete(key);
+ await self.clients.claim()
+})()));
+self.addEventListener('fetch',e=>{
+ const req=e.request,u=new URL(req.url);
+ if(req.method!=='GET'||u.origin!==self.location.origin||!paths.has(u.pathname))return;
+ e.respondWith((async()=>{
+ const cache=await caches.open(VERSION);
+ const cached=await cache.match(req,{ignoreSearch:true});
+ if(cached&&req.mode!=='navigate')return cached;
+ try{
+  const res=await fetch(req,{cache:'no-cache'});
+  if(!res.ok)return cached||res;
+  if(!u.search)await cache.put(req,res.clone()).catch(()=>{});
+  return res
+ }catch{return cached||Response.error()}
+ })())
+});

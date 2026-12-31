@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=4,user-scalable=yes,viewport-fit=cover">
+<meta name="theme-color" content="#f4dfe4"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png" type="image/png">
+<title>依依和哥哥的小家</title>
+<style>
+:root{--ink:#765d67;--pink:#e8aebe;--rose:#c97f98;--cream:#fff8ef;--wood:#c99c78}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f6e9e8;color:var(--ink);font-family:system-ui,"Noto Sans SC",sans-serif}
+#app{height:100%;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 45%,#fffaf5 0,#f6e8e7 72%)}
+header{height:66px;display:flex;align-items:center;justify-content:space-between;padding:10px 20px;gap:10px;z-index:3}
+.brand{display:flex;align-items:center;gap:10px}.brand .house{font-size:28px}.brand strong{display:block;font-size:15px;letter-spacing:1px}.brand small{font-size:10px;color:#ad8c96}
+button{border:0;border-radius:14px;padding:9px 13px;background:#fffaf5;color:#936a7a;font-weight:650;box-shadow:0 3px 12px #9c73801a;cursor:pointer;font-size:12px}
+button.active{background:#d88fa7;color:white}button:active{transform:scale(.97)}
+.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+main{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.scene-wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:0;overflow:visible}.scene-wrap svg{width:112%;height:112%;max-width:none;flex:0 0 112%;overflow:visible}
+svg{width:100%;height:100%;max-height:none;overflow:visible;touch-action:manipulation;preserveAspectRatio:xMidYMid meet}
+.card{position:absolute;z-index:2;background:#fffaf2eF;border:1px solid #fff;border-radius:19px;box-shadow:0 10px 28px #9b74801a;padding:13px 15px;backdrop-filter:blur(10px)}
+.left{left:16px;top:14px;width:172px}.right{right:16px;top:14px;width:184px}
+.card h3{margin:0 0 9px;font-size:12px;color:#966d7d}.row{display:flex;justify-content:space-between;font-size:11px;padding:5px 0;border-bottom:1px solid #f2e4e3;color:#a1848d}.row b{color:#886371}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.actions button{padding:8px 4px;font-size:11px;background:#fff0f2}.actions span{font-size:17px;display:block;margin-bottom:2px}
+footer{height:64px;display:flex;align-items:center;justify-content:center;gap:8px;z-index:3;padding:8px}
+.journal{display:none;position:absolute;inset:0;z-index:8;background:#6e526455;align-items:center;justify-content:center;padding:16px}.journal.open{display:flex}.journal-box{position:relative;width:min(440px,94%);max-height:85%;overflow:auto;background:#fffaf3;border:2px solid white;border-radius:24px;padding:24px;box-shadow:0 18px 60px #644b5840}.journal-box h2{margin:0 0 6px;color:#9a6c7d;font-size:19px}.journal-box p{margin:0 0 14px;color:#ad8c96;font-size:12px}.journal-box textarea{width:100%;height:90px;border:1px solid #efd6dc;border-radius:14px;padding:12px;resize:vertical;background:#fff5f3;color:#765d67;font:inherit;outline:none}.journal-actions{display:flex;gap:8px;margin:10px 0}.journal-actions button{flex:1}.close{position:absolute;right:14px;top:14px;padding:6px 10px}.memory-item{padding:10px 0;border-top:1px solid #f0e0e2;font-size:12px;color:#876b76}.memory-item small{display:block;color:#b49aa2;margin-bottom:4px}#toast{position:absolute;z-index:5;bottom:82px;left:50%;transform:translate(-50%,10px);opacity:0;transition:.25s;background:#fffaf3;border:1px solid white;border-radius:16px;padding:11px 18px;font-size:12px;box-shadow:0 8px 25px #9b748022;white-space:nowrap;max-width:90%;white-space:normal;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.hot{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:filter .2s}.hot:hover{filter:drop-shadow(0 5px 5px #b9788a55)}.hot:active{transform:scale(.985)}
+.character{transform-box:fill-box;transform-origin:center bottom;animation:breathe 3.4s ease-in-out infinite}.character:nth-of-type(2){animation-delay:1s}
+@keyframes breathe{0%,100%{translate:0 0}50%{translate:0 -2px}}
+.pet{animation:pet 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}@keyframes pet{0%,90%,100%{rotate:0deg}94%{rotate:-4deg}97%{rotate:4deg}}
+@media(max-width:700px){header{height:58px;padding:8px 10px}.brand strong{font-size:12px}.brand small{display:none}.brand .house{font-size:23px}.controls{gap:4px}.controls button{font-size:10px;padding:7px 8px}.left{left:8px;top:8px;width:132px;padding:10px}.right{right:8px;top:auto;bottom:8px;width:148px;padding:10px}.card h3{font-size:11px}.row{font-size:10px}.actions button{font-size:10px}footer{height:56px;gap:5px}footer button{padding:8px 10px;font-size:10px}}
+
+/* 互动升级：轻柔反馈、宠物状态和每日小任务 */
+.interaction-card{position:absolute;left:16px;bottom:14px;z-index:4;width:205px;background:#fffaf2ed;border:1px solid #fff;border-radius:18px;padding:11px 13px;box-shadow:0 8px 24px #9b74801a;backdrop-filter:blur(10px)}
+.interaction-card h3{margin:0 0 7px;font-size:12px;color:#966d7d}.pet-meter{display:flex;align-items:center;gap:7px;font-size:10px;color:#a1848d;margin:6px 0}.meter{height:6px;flex:1;border-radius:9px;background:#f0e1e1;overflow:hidden}.meter i{display:block;height:100%;width:60%;border-radius:9px;background:linear-gradient(90deg,#e8aebe,#d58da4);transition:width .3s}
+.action-pop{position:absolute;z-index:7;left:50%;top:48%;transform:translate(-50%,-50%) scale(.7);opacity:0;pointer-events:none;font-size:34px;filter:drop-shadow(0 3px 5px #aa819055)}.action-pop.show{animation:popHeart 1.25s ease forwards}@keyframes popHeart{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}25%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-145%) scale(.9)}}
+#livingScene .character.action-bounce{animation:characterBounce .75s ease 2} @keyframes characterBounce{0%,100%{translate:0 0}35%{translate:0 -12px}65%{translate:0 -4px}}
+#livingScene .character.action-sway{animation:characterSway .9s ease 2;transform-box:fill-box;transform-origin:center bottom}@keyframes characterSway{0%,100%{rotate:0}30%{rotate:-4deg}70%{rotate:4deg}}
+@media(max-width:700px){.scene-wrap svg{width:106%;height:106%;flex-basis:106%}.interaction-card{left:8px;bottom:8px;width:145px;padding:8px 9px}.interaction-card h3{font-size:10px}.pet-meter{font-size:9px;gap:4px}.left{top:8px}.right{top:auto;bottom:8px}}
+
+
+/* 日常活动与每日小任务 */
+.daily-card{position:absolute;right:16px;bottom:14px;z-index:4;width:184px;background:#fffaf2ed;border:1px solid #fff;border-radius:18px;padding:11px 13px;box-shadow:0 8px 24px #9b74801a;backdrop-filter:blur(10px)}
+.daily-card h3{margin:0 0 7px;font-size:12px;color:#966d7d}
+.daily-task{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #f2e4e3;font-size:10px;color:#987e87}
+.daily-task:last-child{border:0}.daily-task b{margin-left:auto;color:#c17f96;font-size:10px}
+.daily-task.done{color:#b9a4a9;text-decoration:line-through}.daily-task.done b{color:#9caf91}
+.activity-buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.activity-buttons button{font-size:10px;padding:7px 3px;background:#fff0f2}
+.activity-buttons button span{font-size:15px;display:block;margin-bottom:2px}
+#livingScene .pet.pet-happy{animation:petHappy .65s ease 3}
+@keyframes petHappy{0%,100%{translate:0 0}30%{translate:0 -8px}60%{translate:0 -2px}}
+#livingScene .character.action-hug{animation:characterHug .8s ease 2;transform-box:fill-box;transform-origin:center bottom}
+@keyframes characterHug{0%,100%{translate:0 0}35%{translate:0 -5px}65%{translate:0 -2px}}
+@media(max-width:700px){.daily-card{right:8px;bottom:8px;width:145px;padding:8px 9px}.daily-card h3{font-size:10px}.daily-task{font-size:9px;padding:4px 0}.activity-buttons{gap:4px}.activity-buttons button{font-size:9px;padding:6px 2px}}
+
+
+/* 小家装饰商店 */
+.shop-panel{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%) scale(.98);width:min(430px,92vw);max-height:78%;overflow:auto;background:#fffaf4;border:1px solid #fff;border-radius:24px;padding:20px;box-shadow:0 18px 55px #76515e33;opacity:0;pointer-events:none;transition:.2s}
+.shop-panel.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.shop-panel h2{font-size:17px;margin:0 0 5px;color:#936b7b}.shop-panel p{font-size:11px;color:#b18f98;margin:0 0 14px}.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.shop-item{border:1px solid #f0dfe0;border-radius:16px;padding:12px;background:#fff5f3;display:flex;flex-direction:column;gap:6px}.shop-item .emoji{font-size:28px}.shop-item b{font-size:12px}.shop-item small{font-size:10px;color:#ae8b94}.shop-item button{margin-top:3px;background:#f0d5dc}.shop-item button:disabled{opacity:.55;cursor:default}.shop-close{float:right}.decor-sticker{font-size:27px;paint-order:stroke;stroke:#fff8ef;stroke-width:2px;filter:drop-shadow(0 3px 3px #8d647033);pointer-events:none}
+@media(max-width:700px){.shop-panel{padding:15px}.shop-item{padding:9px}}
+
+
+/* 相伴计时与空间布局优化 */
+header{position:relative;min-height:68px}
+.together-chip{display:flex;align-items:center;gap:9px;padding:7px 15px;border:1px solid #fff;background:linear-gradient(135deg,#fffaf4,#fbe9ed);border-radius:18px;box-shadow:0 5px 18px #9c73801a;white-space:nowrap}
+.together-chip .chip-heart{font-size:21px;color:#d98ca3;text-shadow:0 2px 5px #e9b6c4}
+.together-chip b{display:block;font-size:13px;color:#986b7d;letter-spacing:.4px}
+.together-chip small{display:block;margin-top:2px;font-size:10px;color:#b3919b}
+main{isolation:isolate}
+.scene-wrap{position:relative}
+.card{box-shadow:0 8px 22px #9b748018}
+.card.left{left:20px;top:16px;width:158px}
+.card.right{right:20px;top:16px;width:172px}
+.card.right .actions{gap:5px}
+.card.right .actions button{padding:6px 3px;border-radius:12px}
+.interaction-card{left:20px;bottom:15px;width:190px}
+.daily-card{right:20px;bottom:15px;width:174px}
+footer{background:linear-gradient(180deg,#f8edeb00,#f8edebd9);backdrop-filter:blur(7px)}
+footer button{min-width:92px}
+@media(max-width:760px){
+ header{height:auto;min-height:58px;padding:7px 9px;gap:6px;flex-wrap:wrap}
+ .brand{gap:6px}.brand .house{font-size:21px}.brand strong{font-size:11px}.brand small{display:none}
+ .together-chip{padding:5px 8px;gap:5px;border-radius:13px;margin-left:auto}
+ .together-chip .chip-heart{font-size:16px}.together-chip b{font-size:10px}.together-chip small{font-size:8px}
+ .controls{gap:3px}.controls button{font-size:9px;padding:6px 7px}
+ main{min-height:0}
+ .scene-wrap{width:100%;padding:0;height:100%}
+ svg{width:100%;height:100%;max-height:none}
+ .card.left{left:7px;top:7px;width:116px;padding:7px 8px;border-radius:13px}
+ .card.right{right:7px;top:7px;width:124px;padding:7px 8px;border-radius:13px}
+ .card h3{font-size:9px;margin-bottom:4px}.row{font-size:8px;padding:3px 0}
+ .card.right .actions{gap:3px}.card.right .actions button{font-size:8px;padding:4px 1px}.actions span{font-size:13px;margin-bottom:0}
+ .interaction-card{left:7px;bottom:6px;width:126px;padding:6px 7px;border-radius:12px}
+ .interaction-card h3{font-size:9px;margin-bottom:3px}.pet-meter{font-size:8px;margin:3px 0}.meter{height:4px}
+ .daily-card{right:7px;bottom:6px;width:130px;padding:6px 7px;border-radius:12px}
+ .daily-card h3{font-size:9px;margin-bottom:3px}.daily-task{font-size:8px;padding:3px 0}.activity-buttons{gap:3px;margin-top:4px}.activity-buttons button{font-size:8px;padding:4px 1px}.activity-buttons button span{font-size:12px;margin-bottom:0}
+ footer{height:51px;gap:4px;padding:5px 3px;justify-content:space-evenly}
+ footer button{min-width:0;flex:1;padding:7px 3px;font-size:9px;border-radius:11px}
+}
+@media(max-width:390px){
+ .brand strong{font-size:10px}.together-chip{padding:4px 6px}.controls button{padding:5px 6px}
+ .card.left{width:106px}.card.right{width:116px}
+ .interaction-card{width:116px}.daily-card{width:120px}
+}
+
+
+/* 四季氛围：只改变环境氛围，不覆盖房间主体和点击区域 */
+#seasonAmbience{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:.72}
+.season-particle{position:absolute;top:-8%;left:var(--x);font-size:var(--size);opacity:0;animation:seasonFall var(--duration) linear var(--delay) infinite;filter:drop-shadow(0 2px 3px #9b748022)}
+@keyframes seasonFall{0%{transform:translate3d(0,-5vh,0) rotate(0deg);opacity:0}12%{opacity:.8}85%{opacity:.7}100%{transform:translate3d(var(--drift),110vh,0) rotate(260deg);opacity:0}}
+main.season-spring{background:radial-gradient(ellipse at 50% 45%,#fffaf5 0,#f8e9ed 75%)}
+main.season-summer{background:radial-gradient(ellipse at 50% 45%,#fff9e9 0,#f4e8d8 75%)}
+main.season-autumn{background:radial-gradient(ellipse at 50% 45%,#fff5e9 0,#f2e2d7 75%)}
+main.season-winter{background:radial-gradient(ellipse at 50% 45%,#f8fbff 0,#e8edf4 75%)}
+.together-chip{flex-shrink:0}
+@media(max-width:700px){#seasonAmbience{opacity:.48}.season-particle{font-size:12px}}
+
+
+.life-panel{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(490px,94vw);max-height:84%;overflow:auto;background:#fffaf4;border:1px solid white;border-radius:25px;padding:21px;box-shadow:0 20px 65px #76515e38;display:none}
+.life-panel.open{display:block;animation:lifeIn .22s ease}
+@keyframes lifeIn{from{opacity:0;transform:translate(-50%,-48%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.life-panel h2{font-size:17px;margin:0 0 5px;color:#936b7b}.life-panel>p{font-size:11px;color:#b18f98;margin:0 0 14px}
+.life-close{float:right;padding:5px 9px}.life-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.life-grid button{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;gap:1px 7px;padding:10px;background:#fff2f1;border:1px solid #f4dfe2;border-radius:15px;box-shadow:none}
+.life-grid button span{grid-row:1/3;font-size:25px}.life-grid button b{font-size:11px;color:#926c7b}.life-grid button small{font-size:9px;color:#b18f98;line-height:1.4}
+.life-panel h3{font-size:12px;color:#966d7d;margin:15px 0 6px}.life-log{border-top:1px solid #f0e0e2}
+.life-log-item{padding:8px 2px;border-bottom:1px solid #f2e4e3;font-size:10px;color:#987e87;display:flex;gap:8px}
+.life-log-item time{white-space:nowrap;color:#bd91a0}
+@media(max-width:700px){.life-panel{padding:15px}.life-grid{gap:6px}.life-grid button{padding:8px 6px;grid-template-columns:28px 1fr}.life-grid button span{font-size:21px}.life-grid button b{font-size:10px}.life-grid button small{font-size:8px}}
+
+
+.wardrobe-panel{position:absolute;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,94vw);max-height:84%;overflow:auto;background:#fffaf4;border:1px solid white;border-radius:24px;padding:20px;box-shadow:0 20px 65px #76515e38;display:none}
+.wardrobe-panel.open{display:block;animation:lifeIn .22s ease}
+.wardrobe-panel h2{font-size:17px;color:#936b7b;margin:0 0 5px}.wardrobe-panel>p{font-size:11px;color:#b18f98;margin:0 0 13px}
+.wardrobe-close{float:right;padding:5px 9px}
+.wardrobe-tabs{display:flex;gap:7px;margin-bottom:12px}.wardrobe-tabs button{flex:1;border:1px solid #efd9df;background:#fff2f1;color:#9b7180;border-radius:12px;padding:8px}.wardrobe-tabs button.selected{background:#e9b8c5;color:#fff;border-color:#e9b8c5}
+.wardrobe-preview{display:flex;align-items:center;gap:12px;padding:12px;background:#fff1ed;border-radius:16px;margin-bottom:12px}
+.wardrobe-avatar{width:48px;height:48px;border-radius:15px;background:#f8dfe2;display:grid;place-items:center;font-size:29px}
+.wardrobe-preview b,.wardrobe-preview small{display:block}.wardrobe-preview b{font-size:12px;color:#936b7b}.wardrobe-preview small{font-size:10px;color:#b18f98;margin-top:3px}
+.outfit-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.outfit-choice{padding:10px 9px;border:1px solid #f0dfe0;background:#fff;border-radius:14px;text-align:left;box-shadow:none;color:#8e6b78}
+.outfit-choice.active{border:2px solid #d995aa;background:#fff4f5;padding:9px 8px}
+.outfit-choice span{display:block;font-size:21px;margin-bottom:4px}.outfit-choice b{display:block;font-size:11px}.outfit-choice small{display:block;font-size:9px;color:#b18f98;margin-top:3px}
+.wardrobe-note{font-size:9px;color:#b49aa1;margin-top:12px;line-height:1.5}
+@media(max-width:700px){.wardrobe-panel{padding:15px}.outfit-choice{padding:8px}.outfit-choice b{font-size:10px}}
+
+
+.outfit-preview-note{display:flex;align-items:center;gap:10px;margin-top:11px;padding:11px 12px;border-radius:14px;background:linear-gradient(110deg,#fff0ee,#f8f0e8);color:#936b7b}
+.outfit-preview-note>span{font-size:26px}.outfit-preview-note b,.outfit-preview-note small{display:block}.outfit-preview-note b{font-size:11px}.outfit-preview-note small{font-size:9px;color:#ad8d95;margin-top:3px;line-height:1.4}
+
+
+.journal-panel{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:min(470px,95vw);max-height:88%;overflow:auto;background:#fffaf5;border:1px solid #fff;border-radius:24px;padding:20px;box-shadow:0 22px 70px #74515d40;display:none;color:#8d6c77}
+.journal-panel.open{display:block;animation:lifeIn .22s ease}.journal-panel h2{font-size:17px;margin:0 0 4px;color:#916b7c}.journal-intro{font-size:10px;color:#b18f98;margin:0 0 13px}
+.journal-close{float:right;padding:5px 9px}.journal-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:14px}.journal-tabs button{border:1px solid #f0dfe0;border-radius:10px;background:#fff;color:#a47e8a;padding:8px 2px;font-size:10px}.journal-tabs button.active{background:#e8b8c5;color:#fff;border-color:#e8b8c5}
+.journal-page{display:none}.journal-page.active{display:block}.journal-date{font-size:10px;color:#b28c98;margin-bottom:8px}.journal-page h3{font-size:13px;margin:8px 0 11px}
+.mood-options{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:15px}.mood-options button{border:1px solid #f1e2e1;background:#fff;border-radius:12px;padding:9px 2px;font-size:19px}.mood-options button.selected{background:#fff0f1;border:2px solid #dc9fb0;padding:8px 1px}.mood-options small{display:block;font-size:9px;color:#a98b92;margin-top:4px}
+.journal-label{display:block;font-size:11px;margin:7px 0}.journal-page textarea{width:100%;min-height:94px;resize:vertical;border:1px solid #efdfe0;border-radius:13px;background:#fff;padding:11px;color:#826773;font:12px/1.6 inherit;box-sizing:border-box;outline:none}.journal-page textarea:focus{border-color:#dfa9b8}
+.journal-save,.journal-tools button{border:0;border-radius:12px;background:#dca9b8;color:white;padding:9px 15px;font-size:11px;margin-top:9px}.journal-hint{font-size:9px;color:#b59aa0;line-height:1.5;margin-top:9px}
+.letter-card{position:relative;padding:22px 19px 18px;border-radius:16px;background:linear-gradient(135deg,#fff0e8,#fff8f1);border:1px solid #f3e3d9;min-height:160px}.letter-stamp{position:absolute;right:17px;top:12px;font-size:25px;color:#d8a5ad}.letter-card>small{font-size:9px;color:#b48e96}.letter-message{font-family:serif;font-size:14px;line-height:1.9;color:#876a72;margin-top:17px;white-space:pre-wrap}.letter-sign{text-align:right;font-size:11px;color:#b38a96;margin-top:12px}
+.anniversary-card{display:flex;align-items:center;gap:10px;padding:12px;margin:8px 0;background:#fff;border:1px solid #f2e4e0;border-radius:14px}.anniversary-card>span{font-size:23px}.anniversary-card div{flex:1}.anniversary-card b,.anniversary-card small{display:block}.anniversary-card b{font-size:11px}.anniversary-card small{font-size:9px;color:#b1979d;margin-top:4px}.anniversary-card strong{font-size:10px;color:#d19aaa}.calendar-note{font-size:9px;color:#b59aa0;line-height:1.6;margin-top:12px}
+.journal-entries{display:grid;gap:8px;max-height:250px;overflow:auto}.journal-entry{padding:11px;border-radius:12px;background:#fff;border:1px solid #f2e5e2}.journal-entry b{font-size:10px}.journal-entry p{font-size:10px;line-height:1.6;white-space:pre-wrap;margin:6px 0 0;color:#927984}.journal-entry small{font-size:9px;color:#b49ba1}.journal-tools{display:flex;gap:8px;flex-wrap:wrap}.journal-tools button{background:#f0dfe1;color:#9d7a86}
+@media(max-width:600px){.journal-panel{padding:15px}.journal-tabs button{font-size:9px}.mood-options button{font-size:17px}.mood-options small{font-size:8px}}
+
+
+.character-controls{position:absolute;z-index:6;left:50%;bottom:15px;transform:translateX(-50%);width:min(510px,calc(100% - 330px));min-width:250px;padding:9px 11px;border:1px solid #fff;border-radius:16px;background:#fffaf2ed;box-shadow:0 8px 24px #9b74801a;backdrop-filter:blur(10px)}
+.move-hint{text-align:center;color:#ad8994;font-size:9px;margin-bottom:6px}
+.character-action-row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.character-action-row button{font-size:10px;padding:7px 9px;background:#f8e8e8;color:#936f7d;border-radius:11px}
+.character{cursor:grab;touch-action:none;transition:filter .2s}.character.dragging{cursor:grabbing;filter:drop-shadow(0 7px 5px #8f6c7855)}
+.character.action-wave image{transform-box:fill-box;transform-origin:50% 85%;animation:waveBody .65s ease 3}
+.character.action-dance{transform-box:fill-box;transform-origin:center bottom;animation:danceBody .55s ease-in-out 4}
+.character.action-sit image{transform-box:fill-box;transform-origin:center bottom;animation:sitBody .7s ease forwards}
+.character.action-walk{animation:walkBody .32s ease-in-out 6}
+@keyframes waveBody{0%,100%{rotate:0}30%{rotate:-5deg}65%{rotate:5deg}}
+@keyframes danceBody{0%,100%{translate:0 0;rotate:0}25%{translate:-5px -7px;rotate:-7deg}75%{translate:5px -7px;rotate:7deg}}
+@keyframes sitBody{0%{translate:0 0}100%{translate:0 8px;scale:1 .94}}
+@keyframes walkBody{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@media(max-width:700px){.character-controls{width:calc(100% - 24px);min-width:0;bottom:112px;padding:7px}.move-hint{font-size:8px}.character-action-row{gap:4px}.character-action-row button{font-size:9px;padding:6px 7px}}
+
+
+.character.action-wave{animation:waveBody .55s ease-in-out 3;transform-box:fill-box;transform-origin:center bottom}
+.character.action-hug{animation:hugBody .7s ease-in-out 2;transform-box:fill-box;transform-origin:center bottom}
+.character.action-sleep{animation:sleepBody 1.2s ease-in-out 2;transform-box:fill-box;transform-origin:center bottom}
+.pet.action-pet-play{animation:petPlay .35s ease-in-out 5;transform-box:fill-box;transform-origin:center bottom}
+@keyframes hugBody{0%,100%{translate:0 0}35%{translate:0 -4px}65%{translate:0 1px}}
+@keyframes sleepBody{0%,100%{translate:0 0;scale:1 1}50%{translate:0 5px;scale:1 .97}}
+@keyframes petPlay{0%,100%{rotate:0;translate:0 0}50%{rotate:8deg;translate:0 -5px}}
+
+</style><style>.actor-label{font:650 12px sans-serif;fill:#8b6871;paint-order:stroke;stroke:#fff5ee;stroke-width:2px;pointer-events:none}@media(max-width:900px){.scene-wrap>svg{aspect-ratio:740/530}}</style></head>
+<body><div id="app">
+<header><div class="brand"><span class="house">🏡</span><div><strong>依依和哥哥的小家</strong><small>把平凡日子，过成喜欢的样子</small></div></div>
+<div class="together-chip" aria-live="polite"><span class="chip-heart">♥</span><div><b id="togetherDays">相伴第 3 天</b><small>从 11 月 26 日开始</small></div></div>
+<div class="controls"><a style="text-decoration:none;color:#7e4353;padding:6px;font-size:13px" href="./">去新家 ↗</a><button id="season">🌸 春日</button><button id="weather">☀️ 晴天</button><button id="night">🌙 夜晚</button></div></header>
+<main><div id="seasonAmbience" aria-hidden="true"></div><div class="scene-wrap">
+<svg id="livingScene" viewBox="130 35 740 530" role="img" aria-label="一楼客厅">
+<defs>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#fff4e9"/><stop offset="1" stop-color="#ead4c8"/></linearGradient>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fff1ed"/><stop offset="1" stop-color="#f0cfd5"/></linearGradient>
+ <linearGradient id="wallSide" x2="1" y2="1"><stop stop-color="#f5dce0"/><stop offset="1" stop-color="#dbaeba"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#e7c4a5"/><stop offset="1" stop-color="#b98263"/></linearGradient>
+ <linearGradient id="sofa" x2="0" y2="1"><stop stop-color="#f6d0d9"/><stop offset="1" stop-color="#d991a8"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#d7eaf0"/><stop offset="1" stop-color="#a9cbd4"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#956c78" flood-opacity=".18"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
+ <linearGradient id="amberWall" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff8ee"/><stop offset=".58" stop-color="#f8e6dd"/><stop offset="1" stop-color="#dfbcc0"/></linearGradient>
+ <linearGradient id="plank" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1d9"/><stop offset=".55" stop-color="#ead1b9"/><stop offset="1" stop-color="#d4aa97"/></linearGradient>
+ <linearGradient id="sofaVelvet" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#fff0e8"/><stop offset=".5" stop-color="#e8b4c2"/><stop offset="1" stop-color="#c8879f"/></linearGradient>
+ <radialGradient id="lampHalo"><stop stop-color="#ffe6a1" stop-opacity=".58"/><stop offset="1" stop-color="#ffe6a1" stop-opacity="0"/></radialGradient>
+ <pattern id="plaid" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#f9e7dd"/><path d="M0 4h18M0 13h18M4 0v18M13 0v18" stroke="#dfb6bd" stroke-width="2" opacity=".55"/></pattern>
+ <pattern id="floorLines" width="92" height="92" patternUnits="userSpaceOnUse"><path d="M0 1h92M0 45h92M1 0v92M46 0v92" stroke="#ba9486" opacity=".14" stroke-width="2"/></pattern>
+ <clipPath id="floorClip"><path d="M170 260L500 95L830 260L500 445Z"/></clipPath>
+ <filter id="contact" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+
+ <pattern id="wallpaper" width="42" height="42" patternUnits="userSpaceOnUse"><circle cx="8" cy="9" r="1.5" fill="#e7b9c5" opacity=".45"/><path d="M28 24q5 -8 10 0q-5 8 -10 0" fill="none" stroke="#e7b9c5" stroke-width="1" opacity=".35"/></pattern>
+</defs>
+<!-- ambient shadow -->
+<ellipse cx="510" cy="575" rx="360" ry="55" fill="#b78f96" opacity=".13" filter="url(#soft)"/>
+<!-- house shell, floor -->
+<g filter="url(#shadow)">
+ <path d="M170 260L500 95L830 260L500 445Z" fill="url(#floor)" stroke="#d7b5aa" stroke-width="3"/>
+ <path d="M170 260L500 445V545L170 360Z" fill="#d7b3a9"/>
+ <path d="M500 445L830 260V360L500 545Z" fill="#bd8e8b"/>
+<g pointer-events="none" clip-path="url(#floorClip)"><path d="M170 260L500 95L830 260L500 445Z" fill="url(#plank)"/><path d="M170 260L500 95L830 260L500 445Z" fill="url(#floorLines)" opacity=".65"/><path d="M205 260l295-147 295 147M234 277l266-132 266 132M263 294l237-118 237 118M292 312l208-104 208 104M321 330l179-89 179 89M350 348l150-75 150 75M379 366l121-60 121 60M408 383l92-46 92 46" fill="none" stroke="#fff7e9" stroke-width="3" opacity=".22"/></g>
+ <!-- back walls -->
+ <path d="M170 260L500 95V300L170 465Z" fill="url(#wall)" stroke="#dfb8c0" stroke-width="2"/>
+ <path d="M500 95L830 260V465L500 300Z" fill="url(#wallSide)" stroke="#d6a9b5" stroke-width="2"/>
+ <path d="M170 260L500 95V300L170 465Z" fill="url(#wallpaper)" opacity=".8"/>
+ <path d="M500 95L830 260V465L500 300Z" fill="url(#wallpaper)" opacity=".65"/>
+</g>
+
+<!-- hand drawn flooring and wall joinery -->
+
+<g pointer-events="none"><path d="M170 450L500 285L830 450M170 455L500 290L830 455" fill="none" stroke="#fff8eb" stroke-width="7" opacity=".78"/><path d="M170 465L500 300L830 465" fill="none" stroke="#b78185" stroke-width="3" opacity=".45"/><path d="M185 263L500 106M500 106L815 263" fill="none" stroke="#fff9ec" stroke-width="5" opacity=".55"/><path d="M200 279L488 136M200 318L488 175M200 357L488 214M512 136L798 279M512 175L798 318M512 214L798 357" fill="none" stroke="#fffaf1" opacity=".18" stroke-width="2"/><ellipse cx="530" cy="405" rx="170" ry="35" fill="#60434a" opacity=".09" filter="url(#contact)"/></g>
+<!-- back window -->
+<g class="hot" data-name="窗边风景"><path d="M258 225L362 173L362 278L258 330Z" fill="#fffaf4" stroke="#fff" stroke-width="9"/><path d="M267 226L353 184L353 271L267 315Z" fill="url(#glass)"/><path d="M310 205V294M267 270L353 228" stroke="#fffaf4" stroke-width="5"/><path d="M250 220q60 -48 120 -55l-5 18q-55 15 -108 54Z" fill="#e7aebe"/><path d="M251 222q60 -42 117 -52" fill="none" stroke="#fff5ef" stroke-width="7" stroke-linecap="round"/><path d="M260 226L352 181V272L260 319Z" fill="#a4b9c0" opacity=".18"/><path d="M260 226q25 -15 48 -23v100l-48 24Z" fill="#fff7ec" opacity=".36"/><path d="M248 221q-5 52 2 126l16 -8q-7 -71 1 -126Z" fill="#f7dadd" stroke="#fff8ef" stroke-width="2"/><path d="M367 163q-10 49-5 125l15 -8q-6 -72 5 -124Z" fill="#edbfc9" stroke="#fff8ef" stroke-width="2"/><path d="M250 346q8 -6 16 -7M361 288q9 -4 16 -8" stroke="#ba8795" stroke-width="3"/><circle cx="276" cy="220" r="2" fill="#ffecc1"/><circle cx="331" cy="193" r="2" fill="#ffecc1"/></g>
+<!-- wall picture -->
+<g class="hot" data-name="我们的合照"><path d="M630 165l82 41v77l-82 -41Z" fill="#fffaf3" stroke="#fff" stroke-width="8"/><path d="M640 171l62 31v58l-62 -31Z" fill="#dce9dd"/><circle cx="670" cy="207" r="12" fill="#f4d0a9"/><path d="M652 242q20 -42 43 1" fill="#e5a9b8"/><path d="M636 169l70 36v63l-70 -35Z" fill="none" stroke="#d4a89b" stroke-width="3"/><path d="M645 245q24 -20 49 0" fill="none" stroke="#fff7ee" stroke-width="3"/><circle cx="682" cy="215" r="3" fill="#fffaf2"/></g>
+<!-- floor rug -->
+<path d="M310 390L498 295L695 394L505 495Z" fill="#e8bdca" opacity=".5" stroke="#f8e7e7" stroke-width="5"/>
+<path d="M350 390L498 316L655 394L505 470Z" fill="none" stroke="#fff4ef" stroke-width="3" opacity=".8"/>
+<g pointer-events="none"><ellipse cx="390" cy="432" rx="150" ry="32" fill="#835b69" opacity=".15" filter="url(#contact)"/><ellipse cx="705" cy="453" rx="106" ry="23" fill="#835b69" opacity=".13" filter="url(#contact)"/></g>
+<!-- sofa -->
+<g class="hot" data-name="软软的粉色沙发" filter="url(#shadow)">
+ <path d="M260 333l126 -64 130 65v65l-130 68 -126 -66Z" fill="#c77f96"/>
+ <path d="M260 333l126 -64 130 65 -128 67Z" fill="url(#sofa)"/>
+ <path d="M260 333l-25 12v74l25 13 18 -10v-77Z" fill="#d48ca2"/>
+ <path d="M516 334l25 12v74l-25 13 -18 -10v-77Z" fill="#c77f96"/>
+ <path d="M278 339l108 -55 108 55 -108 57Z" fill="#f3cbd4"/>
+ <path d="M292 344l89 -45 38 20 -89 47Z" fill="#fff0ed"/>
+ <path d="M401 320l78 39 -38 20 -78 -39Z" fill="#e7a9ba"/>
+ <path d="M274 418l112 58 125 -65" fill="none" stroke="#b9758d" stroke-width="5" opacity=".55"/>
+<path d="M278 339l108 -55 108 55 -108 57Z" fill="url(#sofaVelvet)" opacity=".45"/><path d="M285 354l101 52 100 -51M267 406l119 62 119 -61" fill="none" stroke="#fff0e9" stroke-width="2" opacity=".72"/><path d="M302 333l64 -32 40 19 -65 34Z" fill="#fff8ef" stroke="#e8c9c5" stroke-width="2"/><path d="M409 321l59 30 -34 18 -59 -30Z" fill="url(#plaid)" stroke="#ebc5c9" stroke-width="2"/><path d="M297 329l57 -28M418 322l49 25" stroke="#fff" stroke-width="2" opacity=".5"/><path d="M267 421l13 7M501 420l14 -7" stroke="#a97388" stroke-width="4" stroke-linecap="round"/></g>
+<!-- coffee table -->
+<g class="hot" data-name="茶几和小点心" filter="url(#shadow)">
+ <path d="M430 405l100 -51 112 56 -101 53Z" fill="#f1d4bc" stroke="#c99c78" stroke-width="3"/>
+ <path d="M445 410l85 -43 91 45 -85 44Z" fill="#fff4e8"/>
+ <path d="M458 421l5 52M607 412l-5 53" stroke="#b78368" stroke-width="9" stroke-linecap="round"/>
+ <ellipse cx="525" cy="401" rx="25" ry="11" fill="#fff" opacity=".8"/><path d="M506 396q18 -25 37 0q-18 16 -37 0" fill="#e8aebe"/><circle cx="523" cy="389" r="5" fill="#d88b9b"/>
+ <path d="M558 397q14 -22 28 0q-14 12 -28 0" fill="#c7d9b9"/>
+<path d="M446 410l84 -43 90 45 -84 44Z" fill="none" stroke="#d6b497" stroke-width="2"/><path d="M466 427l48 -24M538 448l47 -24" stroke="#cda788" stroke-width="2" opacity=".35"/><ellipse cx="524" cy="393" rx="21" ry="7" fill="#fffaf3"/><path d="M510 392q15 -18 30 0l-5 9h-20Z" fill="#fff4df" stroke="#dca4a9" stroke-width="1.5"/><circle cx="524" cy="380" r="5" fill="#d76f80"/><circle cx="518" cy="384" r="2" fill="#fbe2e5"/><path d="M558 391l9 -12 9 12Z" fill="#fff5df"/><circle cx="568" cy="378" r="3" fill="#f0a7a8"/></g>
+<!-- kitchen counter -->
+<g class="hot" data-name="厨房"><path d="M600 310l115 -58 67 34 -115 60Z" fill="#fff8ef" stroke="#e3c8bd" stroke-width="3"/><path d="M600 310v62l67 35v-61Z" fill="#e8c6bc"/><path d="M667 348l115 -62v62l-115 59Z" fill="#d6aaa2"/><path d="M617 310l99 -50 45 23 -99 51Z" fill="#c99c78"/><rect x="665" y="295" width="40" height="20" rx="7" fill="#a8c8cb" transform="rotate(-27 665 295)"/><path d="M630 325l25 -13M632 342l24 -13" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M601 315l65 34 115 -61" fill="none" stroke="#fff9ed" stroke-width="3"/><path d="M614 328l42 22v41l-42 -22Z" fill="#f5dfd2" opacity=".5"/><path d="M681 352l87 -46v39l-87 47Z" fill="#e4bdaf" opacity=".65"/><path d="M690 361l18 -10M741 333l18 -10" stroke="#fff7e9" stroke-width="3" stroke-linecap="round"/><path d="M675 273q11 -11 22 0" fill="none" stroke="#f9f1e6" stroke-width="3"/><ellipse cx="727" cy="281" rx="13" ry="7" fill="#e1bf9e"/><path d="M714 280q13 -20 26 0" fill="#d9a07f" stroke="#f5e1c8" stroke-width="2"/></g>
+<!-- dining table -->
+<g class="hot" data-name="餐桌"><path d="M625 414l86 -44 87 44 -87 46Z" fill="#e7c4a5" stroke="#bd906f" stroke-width="3"/><path d="M645 420l6 53M770 414l-7 56" stroke="#b58163" stroke-width="9" stroke-linecap="round"/><path d="M690 407q16 -22 31 0q-15 13 -31 0" fill="#f0b8c7"/><circle cx="706" cy="395" r="7" fill="#e49aab"/><path d="M636 412l75 -38 75 38 -75 41Z" fill="url(#plaid)" opacity=".65"/><path d="M625 416l86 46 87 -46" fill="none" stroke="#fff3df" stroke-width="3"/><ellipse cx="704" cy="405" rx="18" ry="7" fill="#fff7ea"/><path d="M694 404q9 -13 20 0" fill="#f0c6b6"/><circle cx="704" cy="392" r="5" fill="#e3a6b2"/><path d="M740 401l11 -6 9 5 -11 6Z" fill="#fffaf1"/></g>
+<!-- potted plants -->
+<g class="hot" data-name="窗边绿植"><path d="M202 385l35 18 -5 38 -34 -18Z" fill="#d58fa4"/><path d="M217 391q-35 -45 -13 -54q20 17 13 54M222 393q4 -52 30 -42q1 25 -30 42M215 394q-10 -33 -32 -22q1 21 32 22" fill="#91ad8a"/><path d="M206 384q8 -40 27 -33" fill="none" stroke="#66896b" stroke-width="3"/><path d="M199 393l32 17 -4 27 -28 -15Z" fill="#e8a8aa" opacity=".65"/><path d="M218 392q-25 -24-18 -40q21 5 18 40M221 391q15 -43 35 -38q-1 22 -35 38M212 391q-27 -13-27 -29q22 -2 27 29" fill="#81a68b" stroke="#678d72" stroke-width="2"/><path d="M210 383l-12 -23M220 382l24 -23" stroke="#d8e6bd" stroke-width="2" opacity=".65"/></g>
+<!-- floor lamp -->
+<g class="hot" data-name="暖光落地灯"><path d="M744 360v-83" stroke="#b78b70" stroke-width="7"/><path d="M716 280q28 -35 56 0l-10 28h-36Z" fill="#f7d6bd"/><ellipse cx="744" cy="364" rx="28" ry="7" fill="#b78b70"/><ellipse cx="744" cy="284" rx="66" ry="64" fill="url(#lampHalo)" pointer-events="none"/><path d="M724 282q20 -23 40 0l-6 21h-28Z" fill="#ffe9ca" stroke="#fff7e9" stroke-width="2"/><path d="M742 304v55" stroke="#fff0d6" stroke-width="2" opacity=".7"/></g>
+<!-- Character sprites cut from the approved chibi model sheet -->
+<g class="character hot" data-name="依依">
+ <image href="assets/actor-yiyi-v2.png" x="379" y="288" width="101" height="184" preserveAspectRatio="xMidYMax meet"/>
+<text class="actor-label" x="429" y="485" text-anchor="middle">依依</text></g>
+<g class="character hot" data-name="哥哥">
+ <image href="assets/actor-brother-v2.png" x="462" y="288" width="104" height="184" preserveAspectRatio="xMidYMax meet"/>
+<text class="actor-label" x="514" y="485" text-anchor="middle">哥哥</text></g>
+<!-- cat -->
+<g class="pet hot" data-name="奶白色小猫">
+ <ellipse cx="348" cy="481" rx="24" ry="6" fill="#a87984" opacity=".2"/>
+ <path d="M329 464q-13 -25 5 -30q12 0 11 18q18 -17 27 -2q10 19 -13 27q-22 7 -30 -13" fill="#fff0e6"/>
+ <path d="M330 442l-3 -17 17 11M358 438l12 -15 3 22" fill="#fff0e6" stroke="#e2c8bf" stroke-width="2"/>
+ <path d="M332 434l-1 -8 9 7M360 434l9 -8 1 12" fill="#e8aebe"/>
+ <circle cx="342" cy="452" r="2.8" fill="#51434a"/><circle cx="357" cy="452" r="2.8" fill="#51434a"/><path d="M347 458l4 0 -2 4Z" fill="#d88fa0"/>
+ <path d="M330 464q-10 16 -17 6" fill="none" stroke="#fff0e6" stroke-width="6" stroke-linecap="round"/>
+<path d="M330 459q8 11 20 10q13 0 19 -9" fill="#fffaf1"/><path d="M337 442q9 -7 15 1q7 -8 14 -2" fill="none" stroke="#e7c8c5" stroke-width="2" opacity=".7"/><circle cx="336" cy="455" r="4" fill="#e8b8bd" opacity=".45"/><circle cx="365" cy="455" r="4" fill="#e8b8bd" opacity=".45"/><path d="M346 462q4 4 8 0M331 458l-11 -2M367 458l11 -2" fill="none" stroke="#aa8e8a" stroke-width="1.4" stroke-linecap="round"/><path d="M331 468q-6 8 -15 4" fill="none" stroke="#fff8f0" stroke-width="4" stroke-linecap="round"/></g>
+<!-- dog -->
+<g class="pet hot" data-name="浅棕色小狗">
+ <ellipse cx="584" cy="482" rx="25" ry="6" fill="#a87984" opacity=".2"/>
+ <path d="M565 462q-12 -25 6 -30q13 2 10 19q19 -15 29 1q8 20 -15 27q-23 5 -30 -17" fill="#c9946d"/>
+ <path d="M568 438q-21 -15 -18 10q4 17 16 7M600 438q17 -17 18 7q-2 17 -14 13" fill="#aa7758"/>
+ <ellipse cx="585" cy="461" rx="17" ry="12" fill="#f4dfcc"/>
+ <circle cx="578" cy="451" r="2.8" fill="#51434a"/><circle cx="593" cy="451" r="2.8" fill="#51434a"/><ellipse cx="585" cy="459" rx="4" ry="3" fill="#51434a"/>
+ <path d="M576 470q9 7 18 0" fill="none" stroke="#b56f78" stroke-width="2"/>
+ <path d="M570 475l30 0 -5 7h-20Z" fill="#d98fa6"/><circle cx="585" cy="478" r="3" fill="#f8e8df"/>
+<path d="M567 462q19 16 37 1" fill="#e2b48d" opacity=".55"/><path d="M571 443q13 -8 28 1" fill="none" stroke="#f7dcbd" stroke-width="2" opacity=".8"/><circle cx="575" cy="456" r="4" fill="#edb0a7" opacity=".55"/><circle cx="598" cy="456" r="4" fill="#edb0a7" opacity=".55"/><path d="M584 463q-4 4 -8 1M587 463q4 4 8 1" fill="none" stroke="#745a58" stroke-width="1.5"/><path d="M609 470q15 2 13 -13" fill="none" stroke="#c9946d" stroke-width="6" stroke-linecap="round"/></g>
+<!-- plush toys on sofa arms -->
+<g class="hot" data-name="依依的大灰狼玩偶">
+ <ellipse cx="283" cy="333" rx="20" ry="5" fill="#9b7380" opacity=".15"/>
+ <path d="M269 316q-7 -22 10 -27q19 -2 23 18l-4 22h-27Z" fill="#85818a"/>
+ <path d="M270 300l-5 -15 15 7M295 300l8 -14 4 18" fill="#85818a"/><path d="M270 294l-2 -6 8 5M297 294l5 -7 1 10" fill="#d9b7c2"/>
+ <circle cx="279" cy="307" r="2.5" fill="#443a42"/><circle cx="291" cy="307" r="2.5" fill="#443a42"/><ellipse cx="285" cy="316" rx="7" ry="5" fill="#d9b7c2"/>
+ <path d="M273 325l24 0 -4 7h-16Z" fill="#d98fa6"/>
+<path d="M271 316q13 9 26 0" fill="none" stroke="#b6aeb5" stroke-width="2"/><path d="M274 320l22 0" stroke="#e8c2ce" stroke-width="4"/><path d="M274 327q-8 8 -11 -1M297 327q9 7 12 -1" fill="none" stroke="#8a858e" stroke-width="6" stroke-linecap="round"/><circle cx="284" cy="315" r="2" fill="#51434a"/></g>
+<g class="hot" data-name="哥哥的小白兔玩偶">
+ <ellipse cx="486" cy="306" rx="18" ry="5" fill="#9b7380" opacity=".15"/>
+ <path d="M472 296q-4 -23 14 -25q18 0 20 22v22h-33Z" fill="#fffaf3"/>
+ <ellipse cx="477" cy="275" rx="6" ry="19" fill="#fffaf3" transform="rotate(-12 477 275)"/><ellipse cx="494" cy="274" rx="6" ry="19" fill="#fffaf3" transform="rotate(9 494 274)"/>
+ <ellipse cx="477" cy="275" rx="2.5" ry="12" fill="#e9b8c4"/><ellipse cx="494" cy="274" rx="2.5" ry="12" fill="#e9b8c4"/>
+ <circle cx="481" cy="300" r="2.5" fill="#51434a"/><circle cx="493" cy="300" r="2.5" fill="#51434a"/><path d="M485 305l5 0 -2.5 4Z" fill="#d98fa6"/>
+<ellipse cx="483" cy="276" rx="2" ry="11" fill="#f0c6cd" transform="rotate(-12 483 276)"/><path d="M475 310q11 8 23 0" fill="none" stroke="#efd8d7" stroke-width="3"/><path d="M479 315l8 5 8 -5" fill="#e5a4b6"/><path d="M474 307q-7 8 -10 2M500 307q8 8 11 1" fill="none" stroke="#fffaf3" stroke-width="6" stroke-linecap="round"/></g>
+<!-- labels and subtle details -->
+
+<g opacity=".75"><path d="M190 490q25 -25 50 0q-25 22 -50 0" fill="#a9c19e"/><circle cx="211" cy="482" r="7" fill="#f2c1cc"/><circle cx="228" cy="490" r="6" fill="#f2c1cc"/><path d="M785 483q25 -25 50 0q-25 22 -50 0" fill="#a9c19e"/><circle cx="806" cy="475" r="7" fill="#f2c1cc"/></g>
+<g id="livingDecorLayer"></g></svg><svg id="bedroomScene" viewBox="130 35 740 530" role="img" aria-label="二楼卧室" style="display:none">
+<defs>
+ <linearGradient id="bFloor" x2="0" y2="1"><stop stop-color="#fff7ef"/><stop offset="1" stop-color="#ead8ce"/></linearGradient>
+ <linearGradient id="bWall" x2="0" y2="1"><stop stop-color="#fff1ee"/><stop offset="1" stop-color="#efcbd5"/></linearGradient>
+ <linearGradient id="bWood" x2="0" y2="1"><stop stop-color="#e9c8ac"/><stop offset="1" stop-color="#bd906f"/></linearGradient>
+ <filter id="bShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#916b78" flood-opacity=".17"/></filter>
+ <linearGradient id="bedroomPlank" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1d7"/><stop offset=".55" stop-color="#e9cbb7"/><stop offset="1" stop-color="#d6aa9d"/></linearGradient>
+ <linearGradient id="quilt" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff4ee"/><stop offset=".55" stop-color="#e9bfc8"/><stop offset="1" stop-color="#bd8298"/></linearGradient>
+ <radialGradient id="bedHalo"><stop stop-color="#ffe5a7" stop-opacity=".58"/><stop offset="1" stop-color="#ffe5a7" stop-opacity="0"/></radialGradient>
+ <pattern id="bedPlaid" width="21" height="21" patternUnits="userSpaceOnUse"><rect width="21" height="21" fill="#f4d9dd"/><path d="M0 5h21M0 15h21M5 0v21M15 0v21" stroke="#c992a5" stroke-width="2" opacity=".45"/></pattern>
+ <clipPath id="bedroomFloorClip"><path d="M160 255L500 85L840 255L500 440Z"/></clipPath>
+
+</defs>
+<ellipse cx="500" cy="572" rx="350" ry="42" fill="#b78f96" opacity=".12"/>
+<g filter="url(#bShadow)">
+ <path d="M160 255L500 85L840 255L500 440Z" fill="url(#bFloor)" stroke="#d8b9ae" stroke-width="3"/>
+ <path d="M160 255L500 440V535L160 350Z" fill="#d5b2a8"/><path d="M500 440L840 255V350L500 535Z" fill="#bd918e"/>
+<g pointer-events="none" clip-path="url(#bedroomFloorClip)"><path d="M160 255L500 85L840 255L500 440Z" fill="url(#bedroomPlank)"/><path d="M190 255L500 100L810 255M220 270L500 130L780 270M250 285L500 160L750 285M280 300L500 190L720 300M310 315L500 220L690 315M340 330L500 250L660 330M370 345L500 280L630 345" fill="none" stroke="#fff8e8" stroke-width="4" opacity=".27"/></g>
+ <path d="M160 255L500 85V290L160 460Z" fill="url(#bWall)" stroke="#dfbac3" stroke-width="2"/>
+ <path d="M500 85L840 255V460L500 290Z" fill="#f2d9dd" stroke="#d8b1ba" stroke-width="2"/>
+</g>
+<g pointer-events="none"><path d="M160 450L500 280L840 450" stroke="#fff8ed" stroke-width="8" fill="none"/><path d="M170 460L500 294L830 460" stroke="#b7838e" stroke-width="3" fill="none" opacity=".35"/><path d="M175 260L500 98L825 260" stroke="#fffaf1" stroke-width="4" fill="none" opacity=".55"/><ellipse cx="405" cy="445" rx="190" ry="37" fill="#744d59" opacity=".08" filter="url(#soft)"/></g>
+<!-- window and moonlit view -->
+<g class="hot" data-name="卧室的大窗户"><path d="M250 210L365 152V278L250 337Z" fill="#fffaf4" stroke="#fff" stroke-width="10"/><path d="M260 213L355 165V270L260 319Z" fill="#9eb8ca"/><circle cx="322" cy="210" r="22" fill="#f8e3b4"/><path d="M260 273q28 -40 54 -9q21 -34 41 -8v14l-95 49Z" fill="#738da0" opacity=".65"/><path d="M308 190v114M260 267l95 -48" stroke="#fffaf4" stroke-width="5"/><path d="M238 205q60 -42 136 -67l-4 18q-70 27 -127 66Z" fill="#e8aebe"/><path d="M246 205q-6 58-1 134l18 -9q-8 -76 2 -134Z" fill="#f8dedf" stroke="#fff8ed" stroke-width="2"/><path d="M369 149q-10 63-5 136l17 -9q-8 -68 3 -135Z" fill="#ebc0cd" stroke="#fff8ed" stroke-width="2"/><path d="M275 217l65 -32M278 234l58 -29" stroke="#fff9e8" opacity=".22" stroke-width="3"/></g>
+<g pointer-events="none"><path d="M282 454L413 390L565 467L431 535Z" fill="#f4e8dc" stroke="#e7c9bc" stroke-width="3"/><path d="M302 454L413 402L544 467L431 522Z" fill="#fff8ed" opacity=".8"/><path d="M319 456q80 62 168 40" fill="none" stroke="#e9b9c4" stroke-width="3" opacity=".5"/></g>
+<!-- bed -->
+<g class="hot" data-name="我們的大床" filter="url(#bShadow)">
+ <path d="M230 355L390 275L575 370L410 455Z" fill="#d49bad"/>
+ <path d="M230 330L390 250L575 345L410 430Z" fill="#fff8f2" stroke="#d9b6ad" stroke-width="3"/>
+ <path d="M250 330L390 260L555 345L410 412Z" fill="#f5d4dc"/>
+ <path d="M270 326L340 291L390 316L320 352Z" fill="#fffaf5"/><path d="M400 322L460 292L510 318L450 348Z" fill="#fffaf5"/>
+ <path d="M230 355L410 455V485L230 390Z" fill="#c4869a"/><path d="M410 455L575 370V400L410 485Z" fill="#b8758c"/>
+ <path d="M325 360l28 -14 36 18 -28 14Z" fill="#e9aebe"/><path d="M440 390l24 -13 31 16 -24 13Z" fill="#e9aebe"/>
+<path d="M252 330l138 -69 164 83 -144 72Z" fill="url(#quilt)" opacity=".55"/><path d="M278 332l112 -56 135 69 -114 59Z" fill="url(#bedPlaid)" opacity=".68"/><path d="M270 327l70 -35 44 23 -70 36Z" fill="#fffaf1" stroke="#e7ceca" stroke-width="2"/><path d="M399 323l62 -31 50 26 -63 32Z" fill="#fffaf1" stroke="#e7ceca" stroke-width="2"/><path d="M238 382l171 89 157 -82" fill="none" stroke="#fff0e6" stroke-width="3" opacity=".55"/><path d="M254 365l151 79" stroke="#fff9ed" stroke-width="2" opacity=".7"/></g>
+<!-- bedside table and lamp -->
+<g class="hot" data-name="床头柜和小夜灯"><path d="M610 360l78 -40 76 40 -78 41Z" fill="url(#bWood)"/><path d="M610 360v63l76 40v-62Z" fill="#d9b5a2"/><path d="M686 401l78 -41v63l-78 40Z" fill="#b98268"/><path d="M668 316v-45" stroke="#b98c70" stroke-width="6"/><path d="M643 273q25 -34 50 0l-8 23h-34Z" fill="#ffe5c9"/><ellipse cx="668" cy="317" rx="24" ry="6" fill="#c99c78"/><circle cx="668" cy="307" r="4" fill="#f5c86f"/><ellipse cx="667" cy="279" rx="67" ry="63" fill="url(#bedHalo)" pointer-events="none"/><path d="M614 366l72 37 76 -40" fill="none" stroke="#fff2e3" stroke-width="3"/><path d="M630 384l34 18v25l-34 -18Z" fill="#efcebb" opacity=".6"/><path d="M706 407l36 -19v24l-36 20Z" fill="#a97c6b" opacity=".3"/><circle cx="646" cy="397" r="2" fill="#fff8ee"/></g>
+<!-- vanity / desk -->
+<g class="hot" data-name="依依的小书桌"><path d="M605 230l112 -57 100 51 -112 58Z" fill="#f4dfce" stroke="#d2aa91" stroke-width="3"/><path d="M622 242v73l82 43v-74Z" fill="#d8b5a4"/><path d="M704 284l113 -60v73l-113 61Z" fill="#c18f7a"/><path d="M650 220l62 -31 51 26 -62 32Z" fill="#fff7ef"/><rect x="681" y="203" width="38" height="24" rx="4" fill="#c5dce0" transform="rotate(-27 681 203)"/><path d="M752 217q17 -23 34 -2" fill="none" stroke="#9fb48f" stroke-width="5" stroke-linecap="round"/><path d="M606 233l99 52 111 -60" fill="none" stroke="#fff8ed" stroke-width="3"/><path d="M632 258l55 29v51l-55 -29Z" fill="#eed0c0" opacity=".6"/><path d="M653 217l59 -30 48 24 -59 31Z" fill="#fffaf0" stroke="#cfb1a7" stroke-width="2"/><path d="M676 212l27 -14 38 19 -27 14Z" fill="#b8ced1"/><path d="M741 206l22 -11 7 4 -22 11Z" fill="#e8aeba"/><circle cx="785" cy="217" r="8" fill="#91b493"/><path d="M785 218q-15 -18-8 -25M785 218q3 -27 15 -29" stroke="#68916f" stroke-width="3" fill="none"/></g>
+<!-- bookcase -->
+<g class="hot" data-name="我们的书架"><path d="M180 345l92 -47 0 -150 -92 47Z" fill="#c28e70"/><path d="M190 339l74 -38V160l-74 38Z" fill="#f5e2d5"/><path d="M190 246l74 -38M190 293l74 -38" stroke="#bd8b70" stroke-width="5"/><path d="M200 225l8 -4v-25l-8 4ZM214 218l10 -5v-28l-10 5ZM232 208l9 -5v-24l-9 5ZM199 275l9 -5v-20l-9 5ZM215 267l8 -4v-24l-8 4ZM230 259l10 -5v-20l-10 5Z" fill="#d89eae"/><path d="M203 321l55 -28" stroke="#fff" stroke-width="3"/><path d="M190 339l74 -38" stroke="#fff0db" stroke-width="4"/><path d="M203 225l5 -3v-25l-5 3ZM216 218l6 -3v-29l-6 3ZM234 208l5 -2v-25l-5 2ZM203 275l5 -3v-19l-5 2Z" fill="#f9e1b9"/><circle cx="248" cy="304" r="8" fill="#a4b998"/><path d="M248 302v-18" stroke="#6f9970" stroke-width="2"/></g>
+<!-- plushies -->
+<g class="hot" data-name="床边的大灰狼玩偶"><ellipse cx="630" cy="490" rx="28" ry="7" fill="#9b7380" opacity=".15"/><path d="M605 474q-8 -28 18 -34q26 2 31 28l-5 30h-40Z" fill="#85818a"/><path d="M609 450l-4 -18 17 8M642 450l10 -17 3 21" fill="#85818a"/><circle cx="620" cy="466" r="3" fill="#39343d"/><circle cx="638" cy="466" r="3" fill="#39343d"/><ellipse cx="629" cy="476" rx="9" ry="6" fill="#d9b7c2"/><path d="M611 478q19 13 37 -1" fill="none" stroke="#e3c6d1" stroke-width="2"/><circle cx="625" cy="475" r="2" fill="#493e46"/><path d="M610 494q19 -5 38 0" stroke="#db9aab" stroke-width="6" fill="none"/><path d="M606 491q-10 10-13 2M649 491q12 7 15 -1" stroke="#85818a" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+<!-- couple standing by bed, exact approved transparent character art -->
+<g class="character hot" data-name="依依"><image href="assets/actor-yiyi-v2.png" x="389" y="296" width="84" height="152" preserveAspectRatio="xMidYMax meet"/><text class="actor-label" x="431" y="463" text-anchor="middle">依依</text></g>
+<g class="character hot" data-name="哥哥"><image href="assets/actor-brother-v2.png" x="447" y="296" width="87" height="152" preserveAspectRatio="xMidYMax meet"/><text class="actor-label" x="491" y="463" text-anchor="middle">哥哥</text></g>
+<g class="hot" data-name="卧室小露台"><path d="M770 330l55 -28 48 25 -55 29Z" fill="#f2d7d7" stroke="#fff" stroke-width="4"/><path d="M795 319v-54M837 340v-54M795 265l42 21" stroke="#fff" stroke-width="5"/><path d="M815 285q-15 -22 2 -30q17 10 -2 30M838 298q0 -24 19 -24q2 18 -19 24" fill="#9eb68f"/></g>
+
+<g id="bedroomDecorLayer"></g></svg></div>
+<div class="card left"><h3>🩷 我们的小日常</h3><div class="row"><span>小家等级</span><b>Lv. 1</b></div><div class="row"><span>今日星星</span><b id="stars">12 ✦</b></div><div class="row"><span>天气</span><b id="weatherText">晴朗</b></div></div>
+<div class="card right"><h3>🎀 今天想做什么</h3><div class="actions"><button data-msg="抱紧一点，今天也要给依依一个长长的抱抱。"><span>🫂</span>抱抱</button><button data-msg="茶几上有草莓小蛋糕，哥哥给依依切一块。"><span>🍰</span>吃点心</button><button data-msg="把书本摊开，坐在一起慢慢学，不着急。"><span>📚</span>一起学习</button><button data-msg="今天辛苦啦，去软软的床上休息一会儿。"><span>🌙</span>休息</button><button data-msg="猫猫已经蹭过来了，小狗也摇起了尾巴。"><span>🐾</span>陪宠物</button><button data-msg="写下一件今天值得记住的小事，放进我们的回忆盒。"><span>💌</span>写回忆</button><button data-action="hold"><span>🤝</span>牵牵手</button><button data-action="cat"><span>🐱</span>摸摸猫猫</button><button data-action="dog"><span>🐶</span>陪狗狗玩</button><button data-action="sleep"><span>🛏️</span>一起睡觉</button></div></div>
+<div class="interaction-card"><h3>🐾 小动物照料簿</h3><div class="pet-meter"><span>🐱 猫猫心情</span><div class="meter"><i id="catMoodBar"></i></div><b id="catMood">60</b></div><div class="pet-meter"><span>🐶 狗狗活力</span><div class="meter"><i id="dogMoodBar"></i></div><b id="dogMood">60</b></div><div style="font-size:10px;color:#b18d98;margin-top:7px">照顾好小家成员，会收到星星奖励。</div></div><div class="action-pop" id="actionPop">💗</div>
+
+<div class="daily-card">
+ <h3>🌷 今日的小目标</h3>
+ <div class="daily-task" id="taskHug">💗 给彼此一个抱抱 <b>0/1</b></div>
+ <div class="daily-task" id="taskPet">🐾 陪宠物玩一会儿 <b>0/1</b></div>
+ <div class="daily-task" id="taskMemory">📖 收藏一段回忆 <b>0/1</b></div>
+ <div class="activity-buttons">
+  <button data-life="hug"><span>🫂</span>抱抱</button>
+  <button data-life="cook"><span>🍓</span>一起做饭</button>
+  <button data-life="movie"><span>🎬</span>看电影</button>
+  <button data-life="feed"><span>🥣</span>喂宠物</button>
+ </div>
+</div>
+
+<div class="shop-panel" id="shopPanel" aria-hidden="true"><button class="shop-close" id="closeShop">✕</button><h2>🪴 小家的装饰铺</h2><p>用攒下的星星添一点喜欢的小东西。买下后可以随时摆放或收起来。</p><div class="shop-grid" id="shopGrid"></div></div>
+<div id="journal" class="journal" aria-hidden="true"><div class="journal-box"><button class="close" id="closeJournal">✕</button><h2>📖 我们的回忆盒</h2><p>把今天的小事，认真收藏起来。</p><textarea id="memoryInput" placeholder="今天有什么想记住的事？"></textarea><div class="journal-actions"><button id="saveMemory" class="active">收藏这件小事</button><button id="showMemories">看看以前的回忆</button></div><div id="memoryList"></div></div></div>
+<div class="life-panel" id="lifePanel" aria-hidden="true">
+ <button class="life-close" id="lifeClose">✕</button>
+ <h2>☁️ 今天想和哥哥做什么？</h2>
+ <p>选一件小事，让今天也留下温柔的记录。</p>
+ <div class="life-grid">
+  <button data-moment="hold"><span>🤝</span><b>牵手散步</b><small>慢慢走一圈，再回到沙发边。</small></button>
+  <button data-moment="hug"><span>🫂</span><b>抱抱充电</b><small>把今天的疲惫放下来。</small></button>
+  <button data-moment="tea"><span>🍵</span><b>一起喝热饮</b><small>坐在窗边聊聊天。</small></button>
+  <button data-moment="cook"><span>🍓</span><b>准备甜点</b><small>草莓、奶油和一点点偷吃。</small></button>
+  <button data-moment="movie"><span>🎬</span><b>沙发电影夜</b><small>盖好毯子，挑一部喜欢的电影。</small></button>
+  <button data-moment="sleep"><span>🌙</span><b>晚安仪式</b><small>关灯、道晚安，安心睡觉。</small></button>
+ </div>
+ <h3>📅 我们的小日常</h3>
+ <div id="lifeLog" class="life-log"></div>
+</div>
+
+<div class="wardrobe-panel" id="wardrobePanel" aria-hidden="true">
+ <button class="wardrobe-close" id="wardrobeClose">✕</button>
+ <h2>👗 我们的衣帽间</h2>
+ <p>给今天挑一套舒服又好看的穿搭氛围。</p>
+ <div class="wardrobe-tabs">
+  <button class="selected" data-person="yiyi">依依</button>
+  <button data-person="brother">哥哥</button>
+ </div>
+ <div class="wardrobe-preview">
+  <div class="wardrobe-avatar" id="wardrobeAvatar">🧸</div>
+  <div><b id="wardrobeName">依依的衣帽间</b><small id="wardrobeDesc">选一套今天的穿搭</small></div>
+ </div>
+ <div class="outfit-list" id="outfitList"></div>
+ <div class="wardrobe-note">穿搭会保存在当前浏览器，下次打开小家时仍然保留。</div>
+</div>
+
+<div class="journal-panel" id="journalPanel" aria-hidden="true">
+ <button class="journal-close" id="journalClose">✕</button>
+ <h2>📖 我们的生活手账</h2>
+ <p class="journal-intro">把平平常常的日子，也认真收藏起来。</p>
+ <div class="journal-tabs">
+  <button class="active" data-tab="today">今日心情</button>
+  <button data-tab="letter">每日纸条</button>
+  <button data-tab="calendar">纪念日</button>
+  <button data-tab="archive">日子存档</button>
+ </div>
+ <section class="journal-page active" id="journal-today">
+  <div class="journal-date" id="journalDate"></div>
+  <h3>今天的心情怎么样？</h3>
+  <div class="mood-options">
+   <button data-mood="开心">😊<small>开心</small></button>
+   <button data-mood="平静">🌿<small>平静</small></button>
+   <button data-mood="疲惫">🥱<small>有点累</small></button>
+   <button data-mood="委屈">🥺<small>有点委屈</small></button>
+   <button data-mood="期待">✨<small>很期待</small></button>
+  </div>
+  <label class="journal-label" for="journalText">留一句今天想说的话</label>
+  <textarea id="journalText" maxlength="500" placeholder="今天发生了什么？哪怕只是一件很小的事……"></textarea>
+  <button class="journal-save" id="saveJournal">收藏今天</button>
+  <div class="journal-hint" id="journalHint">写下来的内容只保存在当前浏览器里。</div>
+ </section>
+ <section class="journal-page" id="journal-letter">
+  <div class="letter-card">
+   <div class="letter-stamp">✉</div><small>哥哥留给依依 · 今日纸条</small>
+   <div class="letter-message" id="dailyLetter"></div>
+   <div class="letter-sign">—— 哥哥</div>
+  </div>
+  <p class="journal-hint">每天打开，会收到一张不同的小纸条。</p>
+ </section>
+ <section class="journal-page" id="journal-calendar">
+  <h3>我们想记住的日子</h3>
+  <div class="anniversary-card"><span>🏡</span><div><b>小家的起点</b><small>2026年11月26日 · 一起慢慢布置</small></div><strong id="houseDays"></strong></div>
+  <div class="anniversary-card"><span>🌷</span><div><b>依依的生日</b><small>3月7日 · 每年都要好好庆祝</small></div></div>
+  <div class="anniversary-card"><span>⭐</span><div><b>我们的每一天</b><small>不需要特别盛大，也值得被记住。</small></div></div>
+  <div class="calendar-note">纪念日会根据设备本地日期计算。以后还可以继续往这里添新的日子。</div>
+ </section>
+ <section class="journal-page" id="journal-archive">
+  <h3>收藏过的日子</h3>
+  <div id="journalEntries" class="journal-entries"></div>
+  <div class="journal-tools"><button id="exportJournal">导出手账备份</button><button id="clearJournalDraft">清空今日输入</button></div>
+ </section>
+</div>
+
+<div class="character-controls" id="characterControls">
+ <div class="move-hint">✥ 拖动人物和宠物，自由安排房间里的位置</div>
+ <div class="character-action-row">
+  <button data-action="walk">🚶 走一走</button>
+  <button data-action="wave">👋 挥挥手</button><button data-action="cat">🐱 摸猫</button><button data-action="dog">🐶 逗狗</button>
+  <button data-action="hug">🫂 抱抱</button>
+  <button data-action="dance">💃 跳个舞</button>
+  <button data-action="sit">🪑 坐一会</button><button id="resetPeople">↺ 归位</button>
+ </div>
+</div>
+<div id="toast"></div></main>
+<footer><button class="active" id="living">一楼客厅</button><button id="bedroom">二楼卧室</button><button id="reset">回到小家</button><button id="memo">我们的回忆</button><button id="shopButton">装饰小家</button><button id="lifeButton">我们的日常</button><button id="wardrobeButton">衣帽间</button><button id="journalButton">生活手账</button></footer>
+</div>
+<script>
+
+// 相伴计时：2026-11-26 是第 1 天，按用户设备本地日期每日自动更新。
+(function(){
+ const start = new Date(2026, 10, 26);
+ const now = new Date();
+ const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+ const diff = Math.floor((today - start) / 86400000);
+ const label = document.getElementById('togetherDays');
+ if (!label) return;
+ if (diff < 0) label.textContent = '距离相伴还有 ' + Math.abs(diff) + ' 天';
+ else label.textContent = '相伴第 ' + (diff + 1) + ' 天';
+})();
+
+
+// 四季氛围切换：选择会保存在当前浏览器，下次打开仍保持。
+(function(){
+ const seasons=[
+  {id:'spring',label:'🌸 春日',particles:['🌸','🌷','✿'],line:'春风把窗边的花吹开了。'},
+  {id:'summer',label:'☀️ 夏日',particles:['✦','🌿','☀️'],line:'夏日阳光暖暖的，记得给小动物添水。'},
+  {id:'autumn',label:'🍂 秋日',particles:['🍂','🍁','·'],line:'窗外有叶子慢慢落下来，适合窝在一起。'},
+  {id:'winter',label:'❄️ 冬日',particles:['❄️','✧','❅'],line:'外面冷冷的，屋里有暖灯和热牛奶。'}
+ ];
+ const btn=document.getElementById('season'),main=document.querySelector('main'),layer=document.getElementById('seasonAmbience');
+ if(!btn||!main||!layer)return;
+ let index=Math.max(0,seasons.findIndex(s=>s.id===localStorage.getItem('yy-season')));
+ if(index<0)index=0;
+ function paint(){
+  const s=seasons[index];btn.textContent=s.label;
+  main.classList.remove('season-spring','season-summer','season-autumn','season-winter');
+  main.classList.add('season-'+s.id);layer.innerHTML='';
+  for(let i=0;i<13;i++){
+   const p=document.createElement('span');p.className='season-particle';
+   p.textContent=s.particles[i%s.particles.length];
+   p.style.setProperty('--x',(4+(i*17)%93)+'%');
+   p.style.setProperty('--size',(11+(i%4)*4)+'px');
+   p.style.setProperty('--duration',(8+(i%6)*2)+'s');
+   p.style.setProperty('--delay',(-1*(i%9))+'s');
+   p.style.setProperty('--drift',((i%2?1:-1)*(18+(i%5)*9))+'px');
+   layer.appendChild(p);
+  }
+  localStorage.setItem('yy-season',s.id);
+ }
+ btn.addEventListener('click',()=>{index=(index+1)%seasons.length;paint();say(seasons[index].line)});
+ paint();
+})();
+
+
+// 我们的小日常：记录共同活动，保存在当前浏览器。
+(function(){
+ const panel=document.getElementById('lifePanel');
+ const open=document.getElementById('lifeButton');
+ const close=document.getElementById('lifeClose');
+ const log=document.getElementById('lifeLog');
+ if(!panel||!open||!close||!log)return;
+ const key='yy-shared-life-v1';
+ const moments={
+  hold:['🤝','牵手散步','哥哥牵着依依的手，慢慢走了一圈。'],
+  hug:['🫂','抱抱充电','抱一会儿，把今天的疲惫轻轻放下。'],
+  tea:['🍵','一起喝热饮','两个人坐在窗边，捧着热饮聊了会儿天。'],
+  cook:['🍓','准备甜点','一起洗草莓、准备小蛋糕，厨房里甜甜的。'],
+  movie:['🎬','沙发电影夜','窝在沙发里看电影，分享同一条软毯子。'],
+  sleep:['🌙','晚安仪式','关上灯，说了晚安，安心地结束这一天。']
+ };
+ function entries(){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []}}
+ function render(){
+  const a=entries();
+  log.innerHTML=a.length?a.slice(0,8).map(x=>`<div class="life-log-item"><time>${x.date}</time><span>${x.icon} ${x.title}：${x.text}</span></div>`).join(''):'<div class="life-log-item">这里还没有记录，选一件小事开始吧。</div>';
+ }
+ open.addEventListener('click',()=>{render();panel.classList.add('open');panel.setAttribute('aria-hidden','false')});
+ close.addEventListener('click',()=>{panel.classList.remove('open');panel.setAttribute('aria-hidden','true')});
+ panel.addEventListener('click',e=>{
+  const b=e.target.closest('[data-moment]');if(!b)return;
+  const m=moments[b.dataset.moment];if(!m)return;
+  const now=new Date(),date=now.toLocaleDateString('zh-CN');
+  const a=entries();a.unshift({date,icon:m[0],title:m[1],text:m[2]});localStorage.setItem(key,JSON.stringify(a.slice(0,60)));
+  if(b.dataset.moment==='sleep'){setFloor('bedroom');document.getElementById('night').click();}
+  else if(b.dataset.moment==='hug'){document.querySelectorAll('#livingScene .character').forEach(x=>{x.classList.remove('action-hug');void x.getBoundingClientRect();x.classList.add('action-hug')});pop('💗');}
+  else if(b.dataset.moment==='hold'){document.querySelectorAll('#livingScene .character').forEach(x=>{x.classList.remove('action-sway');void x.getBoundingClientRect();x.classList.add('action-sway')});pop('🤝');}
+  else if(b.dataset.moment==='tea')pop('🍵');
+  else if(b.dataset.moment==='cook')pop('🍓');
+  else if(b.dataset.moment==='movie')pop('🎬');
+  render();earn(1);say(m[2]);completeTask('hug');
+ });
+ render();
+})();
+
+
+// 衣帽间：穿搭方案收藏与搭配预览。角色原始立绘保持不变，避免整张人物被滤镜染色。
+(function(){
+ const panel=document.getElementById('wardrobePanel');
+ const open=document.getElementById('wardrobeButton');
+ const close=document.getElementById('wardrobeClose');
+ const list=document.getElementById('outfitList');
+ const avatar=document.getElementById('wardrobeAvatar');
+ const title=document.getElementById('wardrobeName');
+ const desc=document.getElementById('wardrobeDesc');
+ if(!panel||!open||!close||!list)return;
+ const looks={
+  yiyi:[
+   {id:'cream',icon:'🤍',name:'奶油软糯套装',detail:'奶油针织衫 · 格纹短裙 · 蝴蝶结',piece:'🧶',tone:'奶油白 × 焦糖格纹'},
+   {id:'pink',icon:'🌸',name:'樱花约会装',detail:'樱花粉开衫 · 白色百褶裙',piece:'🎀',tone:'樱花粉 × 云朵白'},
+   {id:'garden',icon:'🌿',name:'花园野餐装',detail:'嫩绿小外套 · 米白连衣裙',piece:'🌼',tone:'嫩叶绿 × 奶油白'},
+   {id:'winter',icon:'❄️',name:'冬日围巾装',detail:'燕麦色毛衣 · 软软围巾',piece:'🧣',tone:'燕麦色 × 雾霾蓝'},
+   {id:'date',icon:'✨',name:'晚餐小裙装',detail:'香槟色针织 · 深棕裙装',piece:'👜',tone:'香槟金 × 可可棕'}
+  ],
+  brother:[
+   {id:'dark',icon:'🖤',name:'沉稳日常装',detail:'深色衬衫 · 简洁长裤 · 黑框眼镜',piece:'👓',tone:'炭灰 × 深黑'},
+   {id:'knit',icon:'☕',name:'暖冬针织装',detail:'燕麦色针织衫 · 深色长裤',piece:'🧣',tone:'燕麦色 × 深棕'},
+   {id:'home',icon:'🏡',name:'居家松弛装',detail:'柔软家居上衣 · 舒适长裤',piece:'🧸',tone:'暖灰 × 奶咖'},
+   {id:'date',icon:'🌙',name:'约会衬衫装',detail:'奶油白衬衫 · 深色西裤',piece:'⌚',tone:'奶油白 × 墨色'},
+   {id:'weekend',icon:'🌿',name:'周末出游装',detail:'浅卡其外套 · 简约休闲裤',piece:'🎒',tone:'浅卡其 × 森林绿'}
+  ]
+ };
+ const storageKey='yy-wardrobe-outfits-v2';
+ let person='yiyi',saved={yiyi:'cream',brother:'dark'};
+ try{saved={...saved,...JSON.parse(localStorage.getItem(storageKey)||'{}')}}catch(e){}
+ function chosen(){return looks[person].find(x=>x.id===saved[person])||looks[person][0]}
+ function render(){
+  const item=chosen();
+  avatar.textContent=person==='yiyi'?'🎀':'🕶️';
+  title.textContent=person==='yiyi'?'依依的穿搭收藏':'哥哥的穿搭收藏';
+  desc.textContent='今日搭配：'+item.name;
+  list.innerHTML=looks[person].map(x=>`<button class="outfit-choice ${x.id===item.id?'active':''}" data-look="${x.id}"><span>${x.icon} ${x.piece}</span><b>${x.name}</b><small>${x.detail}</small><small>配色：${x.tone}</small></button>`).join('');
+  const old=panel.querySelector('.outfit-preview-note');
+  if(old)old.remove();
+  const note=document.createElement('div');
+  note.className='outfit-preview-note';
+  note.innerHTML=`<span>${item.icon}</span><div><b>今天就穿这套</b><small>${item.detail}</small><small>搭配灵感：${item.tone}</small></div>`;
+  list.after(note);
+ }
+ open.addEventListener('click',()=>{panel.classList.add('open');panel.setAttribute('aria-hidden','false');render()});
+ close.addEventListener('click',()=>{panel.classList.remove('open');panel.setAttribute('aria-hidden','true')});
+ panel.querySelectorAll('[data-person]').forEach(b=>b.addEventListener('click',()=>{person=b.dataset.person;panel.querySelectorAll('[data-person]').forEach(x=>x.classList.toggle('selected',x===b));render()}));
+ list.addEventListener('click',e=>{
+  const b=e.target.closest('[data-look]');if(!b)return;
+  saved[person]=b.dataset.look;localStorage.setItem(storageKey,JSON.stringify(saved));render();
+  if(typeof earn==='function')earn(1);
+  if(typeof say==='function')say((person==='yiyi'?'依依':'哥哥')+'选好了今天的穿搭搭配。');
+ });
+})();
+
+// 生活手账：心情、每日纸条、纪念日与本地存档。
+(function(){
+ const panel=document.getElementById('journalPanel'),open=document.getElementById('journalButton'),close=document.getElementById('journalClose');
+ if(!panel||!open||!close)return;
+ const key='yy-journal-entries-v1',todayKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+ let entries=[];try{entries=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+ let mood='';
+ const date=todayKey(),dateEl=document.getElementById('journalDate');dateEl.textContent=date;
+ const messages=[
+  '今天也不用把所有事情都做好。累了就歇一会儿，哥哥陪你把日子过得慢一点。',
+  '如果今天有一点点开心，就把它收进口袋里。小小的快乐，也很珍贵。',
+  '依依，别总是对自己那么严格。你已经很努力了，今天也要记得好好吃饭。',
+  '日子不必每天都闪闪发光。平平安安、舒舒服服地过完一天，也很棒。',
+  '希望今天的你，有热乎的饭、柔软的被子，还有一点点属于自己的好心情。',
+  '不着急长大，也不着急抵达哪里。我们把眼前的小日子过好就很好。',
+  '今天给自己一个拥抱吧。你值得被温柔对待，尤其是被自己。'
+ ];
+ const dayIndex=Math.floor(new Date(date+'T00:00:00').getTime()/86400000)%messages.length;
+ document.getElementById('dailyLetter').textContent=messages[(dayIndex+messages.length)%messages.length];
+ function openPanel(){panel.classList.add('open');panel.setAttribute('aria-hidden','false');loadToday();renderEntries();updateDays()}
+ function closePanel(){panel.classList.remove('open');panel.setAttribute('aria-hidden','true')}
+ open.addEventListener('click',openPanel);close.addEventListener('click',closePanel);
+ panel.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+  panel.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
+  panel.querySelectorAll('.journal-page').forEach(x=>x.classList.toggle('active',x.id==='journal-'+b.dataset.tab));
+  if(b.dataset.tab==='archive')renderEntries();
+ }));
+ panel.querySelectorAll('[data-mood]').forEach(b=>b.addEventListener('click',()=>{mood=b.dataset.mood;panel.querySelectorAll('[data-mood]').forEach(x=>x.classList.toggle('selected',x===b))}));
+ function loadToday(){
+  const e=entries.find(x=>x.date===date);mood=e?.mood||'';
+  document.getElementById('journalText').value=e?.text||'';
+  panel.querySelectorAll('[data-mood]').forEach(x=>x.classList.toggle('selected',x.dataset.mood===mood));
+  document.getElementById('journalHint').textContent=e?'今天已经收藏过啦，可以继续修改。':'写下来的内容只保存在当前浏览器里。';
+ }
+ document.getElementById('saveJournal').addEventListener('click',()=>{
+  const textValue=document.getElementById('journalText').value.trim();
+  if(!mood&&!textValue){document.getElementById('journalHint').textContent='选一个心情，或者写下一句话再收藏吧。';return}
+  const item={date,mood:mood||'未记录',text:textValue};
+  const idx=entries.findIndex(x=>x.date===date);if(idx>=0)entries[idx]=item;else entries.unshift(item);
+  entries.sort((a,b)=>b.date.localeCompare(a.date));localStorage.setItem(key,JSON.stringify(entries));
+  document.getElementById('journalHint').textContent='今天已经被好好收藏啦。';renderEntries();
+  if(typeof say==='function')say('今天的心情和小事，已经收进手账啦。');
+ });
+ function renderEntries(){
+  const box=document.getElementById('journalEntries');
+  box.innerHTML=entries.length?entries.map(e=>`<article class="journal-entry"><b>${e.date} · ${e.mood||'心情'}</b><p>${escapeHtml(e.text||'今天没有留下文字，但心情也值得收藏。')}</p></article>`).join(''):'<div class="journal-hint">这里还空着。等依依愿意分享日常，我们就一点点填满它。</div>';
+ }
+ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function updateDays(){
+  const start=new Date(2026,10,26),now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const n=Math.max(1,Math.floor((today-start)/86400000)+1);document.getElementById('houseDays').textContent='第 '+n+' 天';
+ }
+ document.getElementById('exportJournal').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),entries},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='依依和哥哥的生活手账备份.json';a.click();URL.revokeObjectURL(url);
+ });
+ document.getElementById('clearJournalDraft').addEventListener('click',()=>{
+  document.getElementById('journalText').value='';mood='';panel.querySelectorAll('[data-mood]').forEach(x=>x.classList.remove('selected'));
+  document.getElementById('journalHint').textContent='今日输入已清空，已经收藏的记录不会受影响。';
+ });
+})();
+
+const toast=document.querySelector('#toast');let timer;
+function say(t){toast.textContent=t;toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),2600)}
+const starEl=document.querySelector('#stars');let stars=Number(localStorage.getItem('yy-stars')||12);starEl.textContent=stars+' ✦';
+
+function earn(n=1){stars+=n;localStorage.setItem('yy-stars',stars);starEl.textContent=stars+' ✦'}
+
+// 人物与宠物的房间交互：使用 SVG 坐标换算，支持鼠标和触屏拖动。
+(function(){
+ const scenes=[document.getElementById('livingScene'),document.getElementById('bedroomScene')].filter(Boolean);
+ const posKey=(scene,g)=>'yy-room-position-v2:'+scene.id+':'+(g.dataset.name||g.getAttribute('aria-label')||'member');
+ function readTransform(g){
+  const m=(g.getAttribute('transform')||'').match(/translate\(\s*([-.\d]+)[ ,]+([-.\d]+)\s*\)/);
+  return m?{x:+m[1],y:+m[2]}:{x:0,y:0};
+ }
+ function pointInScene(scene,e){
+  const p=scene.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+  const ctm=scene.getScreenCTM();return ctm?p.matrixTransform(ctm.inverse()):p;
+ }
+ scenes.forEach(scene=>{
+  scene.querySelectorAll('.character,.pet').forEach(g=>{
+   const key=posKey(scene,g);
+   try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y))g.setAttribute('transform',`translate(${saved.x} ${saved.y})`)}catch(e){}
+   let active=false,moved=false,origin={x:0,y:0},initial={x:0,y:0};
+   g.style.cursor='grab';g.style.touchAction='none';
+   g.addEventListener('pointerdown',e=>{
+    if(e.button!==undefined&&e.button!==0)return;
+    active=true;moved=false;origin=pointInScene(scene,e);initial=readTransform(g);
+    g.classList.add('dragging');
+    try{g.setPointerCapture(e.pointerId)}catch(err){}
+    e.stopPropagation();
+   });
+   g.addEventListener('pointermove',e=>{
+    if(!active)return;
+    const now=pointInScene(scene,e),dx=now.x-origin.x,dy=now.y-origin.y;
+    if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
+    const box=scene.viewBox.baseVal;
+    const x=Math.max(box.x+24,Math.min(box.x+box.width-24,initial.x+dx));
+    const y=Math.max(box.y+24,Math.min(box.y+box.height-20,initial.y+dy));
+    g.setAttribute('transform',`translate(${x} ${y})`);
+   });
+   const finish=e=>{
+    if(!active)return;active=false;g.classList.remove('dragging');
+    const p=readTransform(g);localStorage.setItem(key,JSON.stringify(p));
+    if(moved){g.dataset.justDragged='1';setTimeout(()=>delete g.dataset.justDragged,260)}
+   };
+   g.addEventListener('pointerup',finish);g.addEventListener('pointercancel',finish);
+   g.addEventListener('click',e=>{if(g.dataset.justDragged){e.stopImmediatePropagation();e.preventDefault()}},true);
+  });
+ });
+ function currentScene(){return scenes.find(s=>getComputedStyle(s).display!=='none')||scenes[0]}
+ function members(selector){const s=currentScene();return s?[...s.querySelectorAll(selector)]:[]}
+ function moveTo(g,x,y){
+  if(!g)return;
+  const scene=g.ownerSVGElement,box=scene.viewBox.baseVal;
+  const nx=Math.max(box.x+30,Math.min(box.x+box.width-30,x));
+  const ny=Math.max(box.y+30,Math.min(box.y+box.height-25,y));
+  g.setAttribute('transform',`translate(${nx} ${ny})`);
+  localStorage.setItem(posKey(scene,g),JSON.stringify({x:nx,y:ny}));
+ }
+ function animate(g,cls,duration=1800){
+  if(!g)return;g.classList.remove('action-'+cls);void g.getBoundingClientRect();g.classList.add('action-'+cls);
+  setTimeout(()=>g.classList.remove('action-'+cls),duration);
+ }
+ function action(name){
+  const chars=members('.character'),pets=members('.pet');
+  const a=chars[0],b=chars[1],mid=readTransform(a||b);
+  if(name==='walk'){
+   chars.forEach((g,i)=>{const p=readTransform(g);moveTo(g,p.x+(i?32:-32),p.y-3);animate(g,'walk',1200)});
+   if(typeof say==='function')say('依依和哥哥在房间里慢慢散步。也可以直接拖动他们去喜欢的位置。');
+  }else if(name==='wave'){
+   chars.forEach(g=>animate(g,'wave',2200));
+   if(typeof say==='function')say('两个人一起挥挥手，和依依打招呼。');
+  }else if(name==='hug'){
+   if(a&&b){moveTo(a,mid.x-22,mid.y);moveTo(b,mid.x+22,mid.y)}
+   chars.forEach(g=>animate(g,'hug',2200));
+   if(typeof say==='function')say('靠近一点，给彼此一个抱抱。');
+  }else if(name==='dance'){
+   chars.forEach((g,i)=>{animate(g,'dance',2400);const p=readTransform(g);moveTo(g,p.x+(i?9:-9),p.y)});
+   if(typeof say==='function')say('来跳一小段舞，今天也要有一点快乐。');
+  }else if(name==='sit'){
+   chars.forEach(g=>animate(g,'sit',1800));
+   if(typeof say==='function')say('找个舒服的位置坐下来，歇一会儿。');
+  }else if(name==='cat'||name==='dog'){
+   const pet=pets[name==='cat'?0:1];
+   if(pet){animate(pet,'pet-play',1800);const p=readTransform(pet);moveTo(pet,p.x,p.y-7)}
+   if(typeof say==='function')say(name==='cat'?'猫猫舒服地眯起眼睛啦。':'小狗摇着尾巴跑来啦。');
+  }else if(name==='hold'){
+   if(a&&b){const p=readTransform(a);moveTo(b,p.x+38,p.y)}
+   chars.forEach(g=>animate(g,'hug',1800));
+   if(typeof say==='function')say('牵着手，慢慢走，不用着急。');
+  }else if(name==='sleep'){
+   chars.forEach(g=>animate(g,'sleep',2200));
+   if(typeof say==='function')say('把灯光调暗，今天就到这里，晚安。');
+  }
+ }
+ document.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('click',()=>{
+  action(btn.dataset.action);
+  if(typeof earn==='function')earn(1);
+ }));
+ document.querySelectorAll('[data-life]').forEach(btn=>btn.addEventListener('click',()=>{
+  const kind=btn.dataset.life;
+  if(kind==='hug')action('hug');
+  else if(kind==='feed'){action('cat');action('dog')}
+  else if(typeof say==='function')say(btn.dataset.msg||'一起享受这段小小的日常。');
+ }));
+ const reset=document.getElementById('resetPeople');
+ if(reset)reset.addEventListener('click',()=>{
+  scenes.forEach(scene=>scene.querySelectorAll('.character,.pet').forEach(g=>{
+   localStorage.removeItem(posKey(scene,g));g.removeAttribute('transform');
+  }));
+  if(typeof say==='function')say('人物和宠物都回到房间原来的位置啦。');
+ });
+})();
+function setFloor(which){const living=which==='living';document.querySelector('#livingScene').style.display=living?'':'none';document.querySelector('#bedroomScene').style.display=living?'none':'';document.querySelector('#living').classList.toggle('active',living);document.querySelector('#bedroom').classList.toggle('active',!living);say(living?'回到一楼客厅啦。':'上楼啦，这里是我们的卧室。');}
+document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{say(b.dataset.msg);earn(1)});
+document.querySelectorAll('.hot').forEach(g=>g.addEventListener('click',()=>{say((g.dataset.name||'这里')+'：这是我们小家里很喜欢的一角。');earn(1)}));
+let night=false;document.querySelector('#night').onclick=()=>{night=!night;document.body.style.filter=night?'brightness(.84) saturate(.88)':'none';document.querySelector('#night').textContent=night?'☀️ 白天':'🌙 夜晚';say(night?'夜灯亮起来啦，晚安前再抱抱。':'窗外天亮了，新的一天开始啦。')};
+document.querySelector('#weather').onclick=()=>{let b=document.querySelector('#weather');let rainy=b.textContent.includes('晴');b.textContent=rainy?'🌧️ 小雨':'☀️ 晴天';document.querySelector('#weatherText').textContent=rainy?'下着小雨':'晴朗';say(rainy?'雨滴落在窗台上，适合窝在沙发里。':'雨停啦，阳光又照进小家。')};
+document.querySelector('#bedroom').onclick=()=>setFloor('bedroom');document.querySelector('#living').onclick=()=>setFloor('living');document.querySelector('#reset').onclick=()=>{setFloor('living');say('欢迎回家，依依。哥哥在呢。')};
+const journal=document.querySelector('#journal'),input=document.querySelector('#memoryInput'),list=document.querySelector('#memoryList');
+function memories(){const a=JSON.parse(localStorage.getItem('yy-memories')||'[]');list.innerHTML=a.length?a.slice().reverse().map(x=>`<div class="memory-item"><small>${x.date}</small>${escapeHtml(x.text)}</div>`).join(''):'<div class="memory-item">这里还空着，等依依放进第一段回忆。</div>'}
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelector('#memo').onclick=()=>{memories();journal.classList.add('open');journal.setAttribute('aria-hidden','false')};
+document.querySelector('#closeJournal').onclick=()=>{journal.classList.remove('open');journal.setAttribute('aria-hidden','true')};
+document.querySelector('#saveMemory').onclick=()=>{const t=input.value.trim();if(!t){say('先写下一件想珍藏的小事吧。');return}const a=JSON.parse(localStorage.getItem('yy-memories')||'[]');a.push({text:t,date:new Date().toLocaleDateString('zh-CN')});localStorage.setItem('yy-memories',JSON.stringify(a));input.value='';memories();earn(3);if(typeof completeTask==='function')completeTask('memory');say('收好啦，这段回忆已经放进盒子里。')};
+document.querySelector('#showMemories').onclick=memories;
+
+// 互动状态会保存在当前浏览器；每日照料奖励每天最多领取一次。
+const moodKey='yy-pet-mood-v1';
+let petMood=JSON.parse(localStorage.getItem(moodKey)||'{"cat":60,"dog":60}');
+function paintPetMood(){document.querySelector('#catMood').textContent=petMood.cat;document.querySelector('#dogMood').textContent=petMood.dog;document.querySelector('#catMoodBar').style.width=petMood.cat+'%';document.querySelector('#dogMoodBar').style.width=petMood.dog+'%';}
+paintPetMood();
+function pop(symbol){const el=document.querySelector('#actionPop');el.textContent=symbol;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');}
+function petChange(which,amount){petMood[which]=Math.max(0,Math.min(100,petMood[which]+amount));localStorage.setItem(moodKey,JSON.stringify(petMood));paintPetMood();}
+document.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('click',()=>{
+ const a=btn.dataset.action;let message='',symbol='💗';
+ if(a==='hold'){message='哥哥牵住依依的手，慢慢在客厅里转了一圈。';symbol='🤝';document.querySelectorAll('#livingScene .character').forEach(x=>{x.classList.remove('action-sway');void x.getBoundingClientRect();x.classList.add('action-sway')});}
+ if(a==='cat'){petChange('cat',12);message='依依轻轻摸摸猫猫的脑袋，它舒服得眯起了眼睛。';symbol='🐱';}
+ if(a==='dog'){petChange('dog',15);message='哥哥拿出小球陪狗狗玩了一会儿，它开心地摇起尾巴！';symbol='🐶';}
+ if(a==='sleep'){setFloor('bedroom');message='把灯调暗，依依靠在哥哥身边，今天就好好休息吧。';symbol='🌙';}
+ say(message);pop(symbol);earn(1);
+ const today=new Date().toLocaleDateString('zh-CN');const claimed=localStorage.getItem('yy-care-reward');
+ if((a==='cat'||a==='dog')&&claimed!==today&&petMood.cat>=70&&petMood.dog>=70){earn(5);localStorage.setItem('yy-care-reward',today);say(message+' 两只小动物都被照顾得很好，获得额外5颗星星！');}
+}));
+
+
+
+// 点击场景里的猫狗也能直接互动，不必只使用按钮。
+document.querySelectorAll('#livingScene .pet').forEach(el=>{
+ el.addEventListener('click',()=>{
+  const isCat=(el.dataset.name||'').includes('猫');
+  const key=isCat?'cat':'dog';
+  petChange(key,8);
+  el.classList.remove('pet-happy');void el.getBoundingClientRect();el.classList.add('pet-happy');
+  pop(isCat?'🐱':'🐶');
+  say(isCat?'猫猫舒服地蹭了蹭依依的手。':'小狗摇着尾巴跑过来，想再玩一会儿。');
+  earn(1);
+ });
+});
+
+// 今日任务：按本地日期重置，进度和奖励保存在当前浏览器。
+const taskKey='yy-daily-tasks-v2';
+const todayKey=new Date().toLocaleDateString('zh-CN');
+let daily=JSON.parse(localStorage.getItem(taskKey)||'null');
+if(!daily||daily.date!==todayKey){daily={date:todayKey,hug:false,pet:false,memory:false,rewarded:false};localStorage.setItem(taskKey,JSON.stringify(daily));}
+function paintTasks(){
+ const map=[['taskHug','hug'],['taskPet','pet'],['taskMemory','memory']];
+ map.forEach(([id,key])=>{const el=document.getElementById(id);el.classList.toggle('done',daily[key]);el.querySelector('b').textContent=daily[key]?'1/1':'0/1';});
+}
+function completeTask(key){
+ if(!daily[key]){daily[key]=true;localStorage.setItem(taskKey,JSON.stringify(daily));paintTasks();}
+ if(daily.hug&&daily.pet&&daily.memory&&!daily.rewarded){daily.rewarded=true;localStorage.setItem(taskKey,JSON.stringify(daily));earn(8);say('今日三个小目标都完成啦！获得8颗星星，依依真棒。');}
+}
+paintTasks();
+
+document.querySelectorAll('[data-life]').forEach(btn=>btn.addEventListener('click',()=>{
+ const action=btn.dataset.life;
+ const chars=[...document.querySelectorAll('#livingScene .character')];
+ const pets=[...document.querySelectorAll('#livingScene .pet')];
+ if(action==='hug'){
+   chars.forEach(el=>{el.classList.remove('action-hug');void el.getBoundingClientRect();el.classList.add('action-hug')});
+   pop('💗');completeTask('hug');say('哥哥把依依轻轻抱进怀里，抱一会儿再松开。');
+ }else if(action==='cook'){
+   pop('🍓');say('你洗草莓，哥哥准备小蛋糕和牛奶。厨房里香香甜甜的。');earn(1);
+ }else if(action==='movie'){
+   pop('🎬');say('关掉大灯，窝在沙发里挑一部喜欢的电影。');earn(1);
+ }else if(action==='feed'){
+   petChange('cat',8);petChange('dog',8);
+   pets.forEach(el=>{el.classList.remove('pet-happy');void el.getBoundingClientRect();el.classList.add('pet-happy')});
+   pop('🐾');completeTask('pet');say('猫猫吃饱了开始呼噜，狗狗也开心地摇尾巴。');
+ }
+}));
+
+// 收藏回忆后在保存成功时完成今日任务（已在保存处理器中同步）。
+
+
+
+// 装饰铺：购买、摆放和收纳状态保存在本地浏览器。
+const decorItems=[
+ {id:'flowers',name:'窗台小花束',emoji:'💐',price:8,desc:'给窗边添一点春天。',x:285,y:300},
+ {id:'star',name:'星星串灯',emoji:'✨',price:12,desc:'夜晚亮起温柔的小光。',x:520,y:125},
+ {id:'cushion',name:'樱花抱枕',emoji:'🌸',price:10,desc:'沙发上多一份软乎乎。',x:390,y:350},
+ {id:'moon',name:'月亮小夜灯',emoji:'🌙',price:15,desc:'卧室里的晚安灯。',x:760,y:220}
+];
+const decorKey='yy-home-decor-v1';let decorState=JSON.parse(localStorage.getItem(decorKey)||'{}');
+const shopPanel=document.querySelector('#shopPanel');
+function renderDecor(){
+ const grid=document.querySelector('#shopGrid');grid.innerHTML='';
+ decorItems.forEach(item=>{const owned=!!decorState[item.id];const card=document.createElement('div');card.className='shop-item';
+ card.innerHTML=`<span class="emoji">${item.emoji}</span><b>${item.name}</b><small>${item.desc}</small><small>价格：${item.price} ✦</small><button>${owned?(decorState[item.id].placed?'收起来':'摆放出来'):'兑换装饰'}</button>`;
+ const btn=card.querySelector('button');btn.onclick=()=>{
+  if(!owned){if(stars<item.price){say('星星还不够哦，再和哥哥一起完成几个小目标吧。');return}stars-=item.price;localStorage.setItem('yy-stars',stars);starEl.textContent=stars+' ✦';decorState[item.id]={owned:true,placed:true};say('兑换成功！'+item.name+'已经加入小家。');}
+  else{decorState[item.id].placed=!decorState[item.id].placed;say(decorState[item.id].placed?'摆好啦，小家又漂亮了一点。':'已经收进储物柜啦。');}
+  localStorage.setItem(decorKey,JSON.stringify(decorState));renderDecor();paintDecor();
+ };grid.appendChild(card);});
+}
+function paintDecor(){
+ const layers=[document.querySelector('#livingDecorLayer'),document.querySelector('#bedroomDecorLayer')];
+ layers.forEach(layer=>{if(layer)layer.innerHTML='';});
+ decorItems.forEach(item=>{if(!decorState[item.id]?.placed)return;const target=item.id==='moon'?layers[1]:layers[0];if(!target)return;const ns='http://www.w3.org/2000/svg';const t=document.createElementNS(ns,'text');t.setAttribute('x',item.x);t.setAttribute('y',item.y);t.setAttribute('text-anchor','middle');t.setAttribute('class','decor-sticker');t.textContent=item.emoji;target.appendChild(t);});
+}
+document.querySelector('#shopButton').onclick=()=>{renderDecor();shopPanel.classList.add('open');shopPanel.setAttribute('aria-hidden','false')};
+document.querySelector('#closeShop').onclick=()=>{shopPanel.classList.remove('open');shopPanel.setAttribute('aria-hidden','true')};
+paintDecor();
+
+/* 增强模块：日常、宠物成长、季节天气、照片纪念和完整备份。 */
+(()=>{
+const css=`
+.enhance-care{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px}
+.enhance-care button{padding:7px 2px;background:#fff0f2;font-size:10px;border-radius:10px}
+.pet-care-details{margin-top:7px}.pet-care-details summary{padding:5px 3px;border-radius:9px;background:#fff0f2;color:#a17786;font-size:9px;cursor:pointer;list-style:none}.pet-care-details summary::-webkit-details-marker{display:none}.pet-care-details summary:before{content:'＋';margin-right:4px}.pet-care-details[open] summary:before{content:'－'}
+.pet-growth-note{font-size:9px;color:#a7818d;line-height:1.5;margin-top:6px}
+.journal-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.photo-tools,.archive-tools,.anniversary-tools{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+.photo-tools button,.archive-tools button,.anniversary-tools button{background:#f2dce2;color:#8f6877;padding:9px 11px}
+.archive-tools label{display:inline-flex;align-items:center;border-radius:12px;background:#f2dce2;color:#8f6877;padding:9px 11px;font-size:11px;font-weight:650;cursor:pointer}
+.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.photo-card{position:relative;overflow:hidden;border-radius:13px;background:#fff0ee;border:1px solid #f0dfe0}
+.photo-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.photo-card small{display:block;padding:6px;font-size:9px;color:#987982;overflow-wrap:anywhere}
+.photo-card button{position:absolute;right:4px;top:4px;padding:5px 7px;background:#fffaf2eF}
+.anniversary-form{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin:10px 0}
+.anniversary-form input,.letter-title,.letter-editor{min-width:0;border:1px solid #efdfe0;border-radius:10px;padding:9px;background:#fff;color:#826773;font:12px system-ui,sans-serif}
+.letter-editor{width:100%;min-height:130px;resize:vertical;line-height:1.7}
+.letter-title{width:100%;margin:8px 0}
+.letter-item{padding:10px;margin:8px 0;background:#fff3ef;border:1px solid #f1e2df;border-radius:13px;white-space:pre-wrap;font-size:11px;line-height:1.6}
+.letter-item small{display:block;color:#b18f98;margin-bottom:5px}
+.climate-chip{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;padding:6px 10px;border:1px solid #fff;border-radius:14px;background:#fffaf2d9;color:#987482;font-size:10px;pointer-events:none;white-space:nowrap}
+.enhanced-rain{background-image:repeating-linear-gradient(105deg,transparent 0 17px,#9bb6c355 18px 19px,transparent 20px 35px)!important}
+.enhanced-cloudy{filter:saturate(.82) brightness(.97)}
+.enhanced-snow{background-image:radial-gradient(circle,#fff9 0 2px,transparent 3px),radial-gradient(circle,#fff8 0 2px,transparent 3px)!important;background-size:45px 45px,67px 67px!important;background-position:0 0,24px 18px!important}
+.journal-panel .journal-page{padding-bottom:6px}
+@media(max-width:700px){
+ .journal-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .enhance-care button{min-height:34px;font-size:9px}
+ .climate-chip{top:4px;font-size:8px;padding:4px 7px}
+ .anniversary-form{grid-template-columns:1fr 1fr}
+ .anniversary-form button{grid-column:1/-1}
+ .journal-panel{width:96vw;max-height:92%;padding:14px}
+ .journal-tabs button{min-height:35px}
+ .interaction-card>div[style]{display:none}
+ footer{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-left:max(7px,env(safe-area-inset-left));padding-right:max(7px,env(safe-area-inset-right));scroll-snap-type:x proximity}
+ footer::-webkit-scrollbar{display:none}
+ footer button{flex:0 0 auto;min-width:68px;min-height:40px;scroll-snap-align:start}
+ .activity-buttons button{min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){.season-particle{animation:none!important}}
+`;
+document.head.append(Object.assign(document.createElement('style'),{textContent:css}));
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const safeRead=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}};
+const safeWrite=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){say('浏览器存储空间不足，请先导出备份或删除部分照片。');return false}};
+const dateKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// 把重复绑定的日常按钮收敛为一次完整动作，确保喂食/抱抱只触发一次。
+const activity=$('.activity-buttons');
+activity?.addEventListener('click',e=>{
+ const b=e.target.closest('[data-life]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ const kind=b.dataset.life;
+ if(kind==='feed'){careAction('cat','feed');careAction('dog','feed');completeTask('pet')}
+ else if(kind==='hug'){action('hug');completeTask('hug');pop('💗');say('哥哥把依依轻轻抱进怀里，抱一会儿再松开。')}
+ else if(kind==='cook'){action('cook');say('一起把晚饭端上桌，今天也要好好吃饭。');earn(1)}
+ else if(kind==='movie'){action('movie');say('窩在沙发上看一部喜欢的电影。');earn(1)}
+},true);
+
+// 双人日常：四种活动都更新场景、星星和生活记录。
+const lifeGrid=$('.life-grid');
+const newMoments=[['meal','🍚','一起吃饭','把热乎乎的饭菜摆上桌，边吃边聊今天的小事。'],['study','📚','一起学习','把书本摊开，互相陪伴着完成今天的学习。'],['tv','📺','一起看电视','打开喜欢的节目，分享一段轻松的沙发时光。'],['rest','🛋️','一起休息','泡一杯热饮，在柔软的沙发上安静休息。']];
+newMoments.forEach(([id,icon,title,desc])=>{const b=document.createElement('button');b.dataset.moment=id;b.innerHTML=`<span>${icon}</span><b>${title}</b><small>${desc}</small>`;lifeGrid?.append(b)});
+const lifePanel=$('#lifePanel');
+lifePanel?.addEventListener('click',e=>{
+ const b=e.target.closest('[data-moment]');if(!b||!['meal','study','tv','rest'].includes(b.dataset.moment))return;
+ e.preventDefault();e.stopImmediatePropagation();const [id,icon,title,desc]=newMoments.find(x=>x[0]===b.dataset.moment);
+ if(id==='meal')pop('🍚');if(id==='study')pop('📚');if(id==='tv')pop('📺');if(id==='rest')pop('🫖');
+ if(id==='rest'){$$('#livingScene .character').forEach(g=>g.classList.add('action-sway'))}
+ const k='yy-shared-life-v1',items=safeRead(k,[]);items.unshift({date:new Date().toLocaleDateString('zh-CN'),icon,title,text:desc});safeWrite(k,items.slice(0,100));
+ const log=$('#lifeLog');if(log)log.innerHTML=items.slice(0,8).map(x=>`<div class="life-log-item"><time>${esc(x.date)}</time><span>${esc(x.icon)} ${esc(x.title)}：${esc(x.text)}</span></div>`).join('');
+ earn(1);say(desc);
+},true);
+
+// 天气和昼夜保存在本地；原有季节按钮保留原有四季背景并增加按月份默认季节。
+const months=[{id:'spring',label:'🌸 春日',months:[2,3,4]},{id:'summer',label:'☀️ 夏日',months:[5,6,7]},{id:'autumn',label:'🍂 秋日',months:[8,9,10]},{id:'winter',label:'❄️ 冬日',months:[11,0,1]}];
+const seasonBtn=$('#season'),storedSeason=localStorage.getItem('yy-season');
+if(!storedSeason){const m=new Date().getMonth(),s=months.find(x=>x.months.includes(m));if(s){const i=months.indexOf(s);for(let n=0;n<i;n++)seasonBtn?.click()}}
+let weather=localStorage.getItem('yy-weather-v2')||'sun';
+const weatherLabels={sun:['☀️ 晴天','晴朗','阳光暖暖地照进小家。'],cloud:['☁️ 多云','多云','云朵慢慢飘过窗边，屋里依旧很温暖。'],rain:['🌧️ 小雨','下着小雨','雨滴落在窗台上，适合窝在沙发里。'],snow:['❄️ 飘雪','飘着雪','窗外飘起细雪，记得给小动物准备暖暖的窝。']};
+const climate=document.createElement('div');climate.className='climate-chip';climate.setAttribute('aria-live','polite');$('main')?.append(climate);
+function paintWeather(){const item=weatherLabels[weather]||weatherLabels.sun;const b=$('#weather');if(b)b.textContent=item[0];const t=$('#weatherText');if(t)t.textContent=item[1];const main=$('main');main?.classList.remove('enhanced-rain','enhanced-cloudy','enhanced-snow');if(weather==='rain')main?.classList.add('enhanced-rain');if(weather==='cloud')main?.classList.add('enhanced-cloudy');if(weather==='snow')main?.classList.add('enhanced-snow');climate.textContent=`${item[0]} · ${phaseLabels[phase]}`;}
+const phases=['morning','day','evening','night'],phaseLabels={morning:'清晨',day:'白天',evening:'黄昏',night:'夜晚'};
+let phase=localStorage.getItem('yy-day-phase-v2')||'day';
+function paintPhase(){document.body.classList.toggle('quiet-night',phase==='night');document.body.style.filter=phase==='night'?'brightness(.9) saturate(.9)':phase==='evening'?'brightness(.96) sepia(.08)':'none';const n=$('#night');if(n)n.textContent=phase==='night'?'🌅 清晨':phase==='morning'?'☀️ 白天':phase==='day'?'🌇 黄昏':'🌙 夜晚';paintWeather()}
+$('#night')?.addEventListener('click',e=>{e.stopImmediatePropagation();phase=phases[(phases.indexOf(phase)+1)%phases.length];localStorage.setItem('yy-day-phase-v2',phase);paintPhase();say(`现在是${phaseLabels[phase]}，小家也换上了对应的光线。`)},true);
+$('#weather')?.addEventListener('click',e=>{e.stopImmediatePropagation();weather=['sun','cloud','rain','snow'][( ['sun','cloud','rain','snow'].indexOf(weather)+1)%4];localStorage.setItem('yy-weather-v2',weather);paintWeather();say(weatherLabels[weather][2])},true);
+paintPhase();
+
+// 宠物成长值和状态，记录喂食、洗澡、玩耍；每日首次进入时自然消耗一点需求值。
+const petKey='yy-pet-growth-v2';let pets=safeRead(petKey,{cat:{food:68,clean:72,energy:70,xp:0},dog:{food:68,clean:72,energy:70,xp:0},date:dateKey()});
+for(const id of ['cat','dog'])pets[id]={food:68,clean:72,energy:70,xp:0,...(pets[id]||{})};
+if(pets.date!==dateKey()){for(const id of ['cat','dog']){pets[id].food=Math.max(0,pets[id].food-9);pets[id].clean=Math.max(0,pets[id].clean-4);pets[id].energy=Math.max(0,pets[id].energy-5)}pets.date=dateKey();safeWrite(petKey,pets)}
+const care=document.createElement('details');care.className='pet-care-details';care.open=window.innerWidth>760;care.innerHTML='<summary>照料与成长</summary><div class="enhance-care"><button data-care="cat:feed">🥣 喂猫</button><button data-care="dog:feed">🦴 喂狗</button><button data-care="both:bath">🛁 洗澡</button><button data-care="cat:play">🧶 逗猫</button><button data-care="dog:play">🎾 遛狗</button><button data-care="both:rest">🧺 休息</button></div><div class="pet-growth-note"></div>';
+$('.interaction-card')?.append(care);const growthNote=$('.pet-growth-note',care);
+function renderPets(){const status=id=>{const p=pets[id],level=1+Math.floor(p.xp/8),mood=Number(petMood?.[id]??60);return `${id==='cat'?'猫猫':'狗狗'} Lv.${level} · 心情${mood} · 饱食${p.food} · 清洁${p.clean} · 精力${p.energy}`};growthNote.innerHTML=`${status('cat')}<br>${status('dog')}`}
+function careAction(id,kind){const ids=id==='both'?['cat','dog']:[id];let message='';for(const pet of ids){const p=pets[pet];if(kind==='feed'){p.food=Math.min(100,p.food+24);p.energy=Math.min(100,p.energy+4);petChange(pet,8);p.xp+=1;message+=pet==='cat'?'猫猫吃饱了，满足地呼噜起来。':'狗狗吃完饭后开心地摇起尾巴。'}else if(kind==='bath'){p.clean=Math.min(100,p.clean+32);p.energy=Math.max(0,p.energy-3);petChange(pet,4);p.xp+=1;message+=pet==='cat'?'猫猫洗香香啦。':'狗狗洗完澡甩了甩水珠。'}else if(kind==='play'){p.energy=Math.max(0,p.energy-10);p.food=Math.max(0,p.food-4);petChange(pet,14);p.xp+=2;message+=pet==='cat'?'猫猫追着逗猫棒玩得很开心。':'狗狗出去跑了一圈，回来还想再玩。'}else if(kind==='rest'){p.energy=Math.min(100,p.energy+18);message+='小动物们在软软的窝里休息了一会儿。'}}
+ pets.date=dateKey();safeWrite(petKey,pets);renderPets();pop(kind==='feed'?'🥣':kind==='bath'?'🫧':kind==='play'?'🐾':'💤');say(message);}
+care.addEventListener('click',e=>{const b=e.target.closest('[data-care]');if(!b)return;const [id,kind]=b.dataset.care.split(':');careAction(id,kind)});renderPets();
+
+// 手账增加照片墙、纪念信、可添加纪念日和完整数据备份/恢复。
+const journalPanel=$('#journalPanel'),tabs=$('.journal-tabs',journalPanel),archive=$('#journal-archive');
+function addTab(id,label,html){const b=document.createElement('button');b.dataset.tab=id;b.textContent=label;tabs?.append(b);const section=document.createElement('section');section.className='journal-page';section.id='journal-'+id;section.innerHTML=html;journalPanel?.append(section);b.addEventListener('click',()=>{ $$('[data-tab]',journalPanel).forEach(x=>x.classList.toggle('active',x===b));$$('.journal-page',journalPanel).forEach(x=>x.classList.toggle('active',x===section));if(id==='photos')renderPhotos();if(id==='letters')renderLetters();if(id==='calendarExtra')renderAnniversaries()});return section}
+const photosSection=addTab('photos','照片墙','<h3>📷 收藏生活里的小画面</h3><p class="journal-hint">照片会缩小后保存在当前浏览器。最多保存 12 张。</p><div class="photo-tools"><label class="journal-save">添加照片<input id="photoUpload" type="file" accept="image/*" multiple hidden></label></div><div id="photoGrid" class="photo-grid"></div>');
+const lettersSection=addTab('letters','纪念信','<h3>💌 写一封想留下的信</h3><input class="letter-title" id="letterTitle" maxlength="60" placeholder="信件标题（可留空）"><textarea class="letter-editor" id="letterText" maxlength="3000" placeholder="写给未来的依依和哥哥……"></textarea><button class="journal-save" id="saveLetter">收藏这封信</button><div id="letterList"></div>');
+const anniversarySection=addTab('calendarExtra','添加纪念日','<h3>🌷 记下专属于你们的日子</h3><div class="anniversary-form"><input id="anniversaryName" maxlength="40" placeholder="纪念日名称"><input id="anniversaryDate" type="date"><button class="journal-save" id="saveAnniversary">添加纪念日</button></div><div id="anniversaryList"></div>');
+// 原有手账导出保留，再提供包含全部本地进度和照片的整站备份。
+const tools=$('.journal-tools',archive);const backup=document.createElement('div');backup.className='archive-tools';backup.innerHTML='<button id="exportFullBackup">导出完整小家备份</button><label class="journal-tools button-like">恢复备份<input id="restoreFullBackup" type="file" accept="application/json,.json" hidden></label>';tools?.after(backup);
+const allEntries=()=>Object.keys(localStorage).filter(k=>k.startsWith('yy-')).reduce((o,k)=>(o[k]=localStorage.getItem(k),o),{});
+$('#exportFullBackup')?.addEventListener('click',()=>{const file={format:'yiyi-home-backup',version:1,exportedAt:new Date().toISOString(),data:allEntries()};const blob=new Blob([JSON.stringify(file)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`依依和哥哥的小家备份_${dateKey()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);say('完整小家备份已经导出。')});
+$('#restoreFullBackup')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const backup=JSON.parse(await file.text());if(backup.format!=='yiyi-home-backup'||!backup.data||typeof backup.data!=='object')throw Error('格式错误');if(!confirm('恢复会用备份中的同名数据覆盖当前进度，是否继续？'))return;for(const [k,v] of Object.entries(backup.data)){if(k.startsWith('yy-')&&typeof v==='string')localStorage.setItem(k,v)}say('备份已恢复，页面即将重新载入。');setTimeout(()=>location.reload(),700)}catch(err){say('无法恢复：文件不是有效的小家完整备份。')}finally{e.target.value=''}});
+
+function renderPhotos(){const grid=$('#photoGrid');if(!grid)return;const items=safeRead('yy-photo-wall-v1',[]);const safeItems=Array.isArray(items)?items.filter(x=>x&&typeof x.data==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,/i.test(x.data)):[];grid.innerHTML=safeItems.length?safeItems.map((x,i)=>`<div class="photo-card"><img src="${esc(x.data)}" alt="${esc(x.name)}"><small>${esc(x.name)} · ${esc(x.date)}</small><button data-delete-photo="${i}" aria-label="删除照片">✕</button></div>`).join(''):'<div class="journal-hint">还没有照片。添加一张小家的照片吧。</div>'}
+$('#photoUpload')?.addEventListener('change',async e=>{let photos=safeRead('yy-photo-wall-v1',[]);for(const file of [...(e.target.files||[])].slice(0,12-photos.length)){if(!file.type.startsWith('image/'))continue;try{const img=await createImageBitmap(file);const scale=Math.min(1,1000/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);img.close();photos.push({name:file.name.slice(0,80),date:dateKey(),data:canvas.toDataURL('image/jpeg',.76)});}catch{say('有一张照片无法读取，请换一张图片试试。')}}if(photos.length>12)photos=photos.slice(-12);if(safeWrite('yy-photo-wall-v1',photos)){renderPhotos();say(`照片已收藏，现在共有 ${photos.length} 张。`)}e.target.value=''});
+photosSection.addEventListener('click',e=>{const b=e.target.closest('[data-delete-photo]');if(!b)return;const list=safeRead('yy-photo-wall-v1',[]);list.splice(Number(b.dataset.deletePhoto),1);safeWrite('yy-photo-wall-v1',list);renderPhotos()});
+function renderLetters(){const box=$('#letterList'),items=safeRead('yy-keepsake-letters-v1',[]);if(box)box.innerHTML=items.length?items.map(x=>`<article class="letter-item"><small>${esc(x.date)} · ${esc(x.title||'给未来的一封信')}</small>${esc(x.text)}</article>`).join(''):'<div class="journal-hint">还没有收藏的信。</div>'}
+$('#letterText')?.addEventListener('input',e=>localStorage.setItem('yy-letter-draft',e.target.value));
+$('#saveLetter')?.addEventListener('click',()=>{const text=$('#letterText').value.trim();if(!text){say('先写下想留给未来的话吧。');return}const items=safeRead('yy-keepsake-letters-v1',[]);items.unshift({date:dateKey(),title:$('#letterTitle').value.trim(),text});if(safeWrite('yy-keepsake-letters-v1',items.slice(0,100))){$('#letterText').value='';$('#letterTitle').value='';localStorage.removeItem('yy-letter-draft');renderLetters();say('这封信已经好好收藏起来啦。')}});
+function renderAnniversaries(){const box=$('#anniversaryList');if(!box)return;const stored=safeRead('yy-anniversaries-v1',[]),items=Array.isArray(stored)?stored.filter(x=>x&&typeof x.name==='string'&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)):[];box.innerHTML=items.length?items.map((x,i)=>{const today=new Date(),target=new Date(`${today.getFullYear()}-${x.date.slice(5)}T00:00:00`);if(target<new Date(today.toDateString()))target.setFullYear(today.getFullYear()+1);const days=Math.ceil((target-new Date(today.toDateString()))/86400000);return `<div class="anniversary-card"><span>💐</span><div><b>${esc(x.name)}</b><small>${esc(x.date)} · 还有 ${days} 天</small></div><button data-remove-anniversary="${i}" aria-label="删除纪念日">✕</button></div>`}).join(''):'<div class="journal-hint">添加一个对你们有意义的日期。</div>'}
+$('#saveAnniversary')?.addEventListener('click',()=>{const name=$('#anniversaryName').value.trim(),date=$('#anniversaryDate').value;if(!name||!date){say('请填写纪念日名称和日期。');return}const items=safeRead('yy-anniversaries-v1',[]);items.push({name,date});safeWrite('yy-anniversaries-v1',items);$('#anniversaryName').value='';$('#anniversaryDate').value='';renderAnniversaries();say('这个纪念日已经加入手账。')});
+anniversarySection.addEventListener('click',e=>{const b=e.target.closest('[data-remove-anniversary]');if(!b)return;const items=safeRead('yy-anniversaries-v1',[]);items.splice(Number(b.dataset.removeAnniversary),1);safeWrite('yy-anniversaries-v1',items);renderAnniversaries()});
+$('#letterText').value=localStorage.getItem('yy-letter-draft')||'';
+})();
+
+// 手机优先界面：默认只展示场景，导航和互动集中收纳到可关闭的操作抽屉。
+(()=>{
+const mobileCss=`
+.mobile-menu-toggle,.mobile-menu-backdrop,.mobile-menu{display:none}
+@media(max-width:900px){
+ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
+ #app{width:100%;height:100vh;height:100dvh;min-height:100svh;overflow:hidden}
+ header{height:auto;min-height:calc(52px + env(safe-area-inset-top));flex:0 0 auto;padding:calc(5px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 5px max(10px,env(safe-area-inset-left));gap:8px;flex-wrap:nowrap}
+ .brand{min-width:0;gap:6px}.brand .house{font-size:22px}.brand strong{font-size:12px;white-space:nowrap}.brand small,.together-chip,.controls{display:none!important}
+ .mobile-menu-toggle{display:grid;place-items:center;margin-left:auto;min-width:48px;min-height:48px;padding:8px 11px;border-radius:14px;background:#fffaf2;color:#906b79;font-size:12px;box-shadow:0 3px 12px #9c73801a}
+ main{position:relative;flex:1 1 auto;width:100%;min-width:0;min-height:0;overflow:hidden;touch-action:none}
+ .scene-wrap{width:100%;height:100%;min-width:0;min-height:0;padding:0;overflow:hidden;transform:scale(var(--scene-zoom,1));transform-origin:center center}
+ .scene-wrap>svg{width:100%;height:100%;max-width:100%;min-width:0;flex:1 1 auto;overflow:hidden}
+ .card,.interaction-card,.daily-card,.character-controls,footer{display:none!important}
+ .climate-chip{top:7px;left:50%;font-size:10px;padding:5px 9px;z-index:2;opacity:.86}
+ #seasonAmbience{opacity:.22}.season-particle:nth-child(n+7){display:none}
+ #toast{bottom:calc(14px + env(safe-area-inset-bottom));left:50%;z-index:10;max-width:min(88vw,440px);font-size:12px}
+ .mobile-menu-backdrop{display:block;position:fixed;inset:0;z-index:20;background:transparent;opacity:0;pointer-events:none;transition:opacity .18s ease}
+ .mobile-menu-backdrop.open{opacity:1;pointer-events:auto}
+ .mobile-menu{display:block;position:fixed;z-index:21;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));width:min(620px,100%);max-height:min(34dvh,340px);padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));overflow:auto;overscroll-behavior:contain;transform:translate(-50%,105%);border-radius:22px;border:1px solid #fff;background:#fffaf5;box-shadow:0 10px 36px #47364030;transition:transform .22s ease;color:#876b76}
+ .mobile-menu.open{transform:translate(-50%,0)}
+ .mobile-menu-head{position:sticky;top:-12px;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:8px 0 12px;background:#fffaf5;border-bottom:1px solid #f0e3e4;margin-bottom:8px}
+ .mobile-menu-head strong{font-size:15px;color:#916b7c}.mobile-menu-close{min-width:44px;min-height:44px;font-size:18px}
+ .mobile-menu details{margin:8px 0;border:1px solid #f0e2e2;border-radius:15px;background:#fff}
+ .mobile-menu summary{min-height:46px;display:flex;align-items:center;padding:10px 13px;font-size:13px;font-weight:700;color:#916b7c;cursor:pointer;list-style:none}
+ .mobile-menu summary::-webkit-details-marker{display:none}.mobile-menu summary:after{content:'＋';margin-left:auto;color:#b48d99}.mobile-menu details[open] summary:after{content:'－'}
+ .mobile-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 9px 10px}
+ .mobile-menu-grid button{min-width:0;min-height:48px;padding:10px 8px;border:1px solid #f1e2e3;border-radius:13px;background:#fff7f4;box-shadow:none;color:#876878;font-size:12px;line-height:1.3;touch-action:manipulation}
+ .mobile-menu-grid button:active{background:#f4e1e5}
+ .mobile-zoom{display:flex;align-items:center;gap:8px;padding:4px 9px 10px}.mobile-zoom button{min-width:48px;min-height:44px;font-size:17px}.mobile-zoom span{flex:1;text-align:center;font-size:11px;color:#a98a93}
+ .journal-panel,.life-panel,.wardrobe-panel,.shop-panel,.journal{z-index:30;max-width:calc(100vw - 16px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);overflow:auto;overscroll-behavior:contain}
+ .journal.open{position:fixed;inset:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);width:auto;max-width:none;padding:8px}.journal-box{width:100%;max-height:100%;padding:22px}
+ .life-panel,.wardrobe-panel,.journal-panel,.shop-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%)}
+ .life-panel.open,.wardrobe-panel.open,.journal-panel.open,.shop-panel.open{animation:none}
+}
+@media(max-width:390px){.mobile-menu-grid{gap:6px;padding-inline:7px}.mobile-menu-grid button{min-height:46px;font-size:11px}.mobile-menu{padding-inline:max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-left))}}
+ @media(max-height:520px) and (max-width:900px){header{min-height:calc(44px + env(safe-area-inset-top));padding-top:calc(3px + env(safe-area-inset-top))}.brand .house{font-size:19px}.mobile-menu-toggle{min-height:44px}.mobile-menu details{margin:5px 0}.mobile-menu summary{min-height:44px}}
+ @media(max-width:900px) and (orientation:landscape){.mobile-menu{left:auto;right:max(8px,env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));bottom:calc(8px + env(safe-area-inset-bottom));width:min(45vw,350px);height:auto;max-height:none;transform:translateX(110%);border-radius:20px}.mobile-menu.open{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.mobile-menu,.mobile-menu-backdrop{transition:none!important}}
+`;
+document.head.append(Object.assign(document.createElement('style'),{textContent:mobileCss}));
+// Mobile portrait art direction: crop the unused side margins, extend the room vertically,
+// and build a light-weight character rig from the original approved PNG artwork.
+const artCss=`
+@media(max-width:900px) and (orientation:portrait){
+ .scene-wrap>svg{width:108%!important;height:auto!important;max-width:none;max-height:none;aspect-ratio:790/565;flex:0 0 auto;overflow:visible}
+ .actor-rig{transform-box:fill-box;transform-origin:50% 100%;animation:rig-breathe 4.2s ease-in-out infinite}
+ .character[data-name="哥哥"] .actor-rig{animation-delay:-1.9s}
+ .actor-head{transform-box:fill-box;transform-origin:50% 86%;animation:head-idle 6.8s ease-in-out infinite}
+ .character[data-name="哥哥"] .actor-head{animation-delay:-3.4s}
+ .actor-head{transform-box:fill-box;transform-origin:50% 88%;animation:head-idle 6.8s ease-in-out infinite}
+ .blink-overlay{opacity:0;transform-box:fill-box;transform-origin:center;animation:eye-blink 5.1s linear infinite}
+ .character[data-name="哥哥"] .blink-overlay{animation-delay:-2.3s}
+ .actor-shadow{fill:#78616a;opacity:.18;filter:blur(3px)}
+ #livingScene .character image,#bedroomScene .character image{transform:none!important}
+
+
+ #livingScene .pet,#bedroomScene .pet{filter:drop-shadow(0 5px 3px #725b6638)}
+ .character.action-wave .actor-head{animation:wave-head .55s ease-in-out 3}
+ .character.action-walk .actor-rig{animation:walk-torso .3s ease-in-out 5}
+ .character.action-hug .actor-head{animation:hug-head .6s ease-in-out 2}
+ .character.action-sit .actor-rig{animation:sit-body .72s ease forwards}
+ .character.action-dance .actor-rig{animation:dance-torso .45s ease-in-out 5}
+}
+@keyframes rig-breathe{0%,100%{scale:1 1}48%{scale:1.012 1.02}55%{scale:1.012 1.02}}
+@keyframes head-idle{0%,82%,100%{rotate:0deg}86%{rotate:-2deg}91%{rotate:.8deg}}
+@keyframes eye-blink{0%,88%,91%,100%{opacity:0;scale:1 .05}89.3%,90.2%{opacity:1;scale:1 1}}
+@keyframes wave-arm{0%,100%{rotate:0deg}35%,70%{rotate:-28deg}}
+@keyframes wave-head{0%,100%{rotate:0deg}50%{rotate:3deg}}
+@keyframes walk-torso{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes hug-head{0%,100%{rotate:0deg}50%{rotate:-3deg}}
+@keyframes sit-body{0%{translate:0 0;scale:1 1}100%{translate:0 5px;scale:1 .96}}
+@keyframes dance-torso{0%,100%{rotate:0deg;translate:0 0}25%{rotate:-3deg;translate:0 -5px}75%{rotate:3deg;translate:0 -5px}}
+@media(prefers-reduced-motion:reduce){.actor-rig,.actor-head,.actor-arm,.blink-overlay{animation:none!important}}
+`;
+document.head.append(Object.assign(document.createElement('style'),{textContent:artCss}));
+const phonePortrait=matchMedia('(max-width:900px) and (orientation:portrait)');
+const ns='http://www.w3.org/2000/svg';
+function svgNode(tag,attrs={}){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el}
+function rigCharacter(g){
+ if(g.querySelector('.actor-rig'))return;
+ const img=g.querySelector('image');if(!img)return;
+ const x=Number(img.getAttribute('x')),y=Number(img.getAttribute('y')),w=Number(img.getAttribute('width')),h=Number(img.getAttribute('height'));
+ const rig=svgNode('g',{class:'actor-rig'});
+ const shadow=svgNode('ellipse',{class:'actor-shadow',cx:x+w*.5,cy:y+h+3,rx:w*.32,ry:Math.max(3,w*.055)});
+ g.insertBefore(shadow,img);g.insertBefore(rig,img);rig.appendChild(img);
+ const isGirl=g.dataset.name==='依依',headClip=svgNode('clipPath',{id:`${sceneId(g)}-head-${isGirl?'girl':'brother'}`,clipPathUnits:'objectBoundingBox'});
+ headClip.appendChild(svgNode('rect',{x:0,y:0,width:1,height:.425}));g.ownerSVGElement.querySelector('defs').appendChild(headClip);
+ const head=img.cloneNode();head.classList.add('actor-head');head.setAttribute('clip-path',`url(#${headClip.id})`);rig.appendChild(head);
+ const eyes=svgNode('g',{class:'blink-overlay','pointer-events':'none'});
+ const eyeY=y+h*(isGirl?.365:.376),eyeA=x+w*(isGirl?.40:.43),eyeB=x+w*(isGirl?.70:.73);
+ for(const cx of [eyeA,eyeB]){eyes.append(svgNode('ellipse',{cx,cy:eyeY,rx:w*.078,ry:h*.013,fill:isGirl?'#e8c8bc':'#e2c1b4'}));const lash=svgNode('path',{d:`M${cx-w*.07} ${eyeY}q${w*.07} ${h*.012} ${w*.14} 0`,fill:'none',stroke:'#503f45','stroke-width':Math.max(1,w*.018),'stroke-linecap':'round'});eyes.append(lash)}
+ rig.appendChild(eyes);
+}
+function sceneId(g){return g.ownerSVGElement.id}
+function restoreCharacter(g){const rig=g.querySelector('.actor-rig');if(!rig)return;const img=rig.querySelector('image');const shadow=g.querySelector('.actor-shadow');if(img)g.insertBefore(img,shadow||rig);rig.remove();shadow?.remove();g.ownerSVGElement.querySelectorAll('clipPath[id^="'+g.ownerSVGElement.id+'-head-"]').forEach(x=>x.remove())}
+function portraitLayout(){
+ const portrait=phonePortrait.matches;
+ for(const scene of document.querySelectorAll('#livingScene,#bedroomScene')){
+  scene.setAttribute('viewBox','130 35 740 530');
+  scene.setAttribute('preserveAspectRatio','xMidYMid meet');
+  scene.querySelectorAll('.character').forEach(g=>{
+   const key='yy-room-position-v2:'+scene.id+':'+(g.dataset.name||'member');
+   if(portrait){rigCharacter(g);if(!localStorage.getItem(key)){const spread=scene.id==='bedroomScene'?14:10;const side=g.dataset.name==='依依'?-spread:(g.dataset.name==='哥哥'?spread:0);g.setAttribute('transform','translate('+side+' 0)')}}
+   else {restoreCharacter(g);if(!localStorage.getItem(key))g.removeAttribute('transform')}
+  });
+  scene.querySelectorAll('.pet').forEach(g=>{const key='yy-room-position-v2:'+scene.id+':'+(g.dataset.name||'member');if(portrait&&!localStorage.getItem(key)){const cat=g.dataset.name?.includes('猫'),dog=g.dataset.name?.includes('狗');if(cat)g.setAttribute('transform','translate(-18 8)');if(dog)g.setAttribute('transform','translate(34 18)')}else if(!portrait&&!localStorage.getItem(key))g.removeAttribute('transform')});
+ }
+}
+portraitLayout();phonePortrait.addEventListener?.('change',portraitLayout);window.addEventListener('resize',portraitLayout,{passive:true});
+if(!matchMedia('(max-width:900px)').matches)return;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],main=$('main'),sceneWrap=$('.scene-wrap');
+const open=document.createElement('button');open.type='button';open.className='mobile-menu-toggle';open.textContent='☰ 操作';open.setAttribute('aria-label','展开房间操作菜单');$('header')?.append(open);
+const backdrop=document.createElement('div');backdrop.className='mobile-menu-backdrop';backdrop.setAttribute('aria-hidden','true');
+const drawer=document.createElement('aside');drawer.className='mobile-menu';drawer.setAttribute('aria-label','房间操作菜单');drawer.setAttribute('aria-hidden','true');
+drawer.innerHTML='<div class="mobile-menu-head"><strong>小家操作</strong><button class="mobile-menu-close" aria-label="关闭操作菜单">✕</button></div>';
+document.body.append(backdrop,drawer);
+function closeDrawer(){drawer.classList.remove('open');backdrop.classList.remove('open');drawer.setAttribute('aria-hidden','true');backdrop.setAttribute('aria-hidden','true');open.setAttribute('aria-expanded','false')}
+function openDrawer(){drawer.classList.add('open');backdrop.classList.add('open');drawer.setAttribute('aria-hidden','false');backdrop.setAttribute('aria-hidden','false');open.setAttribute('aria-expanded','true')}
+open.setAttribute('aria-expanded','false');open.addEventListener('click',openDrawer);$('.mobile-menu-close',drawer).addEventListener('click',closeDrawer);backdrop.addEventListener('click',closeDrawer);document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();$('.journal-panel.open .journal-close,.life-panel.open .life-close,.wardrobe-panel.open .wardrobe-close,.shop-panel.open .shop-close,.journal.open .close')?.click()}});
+function group(title,items,expanded=false){const d=document.createElement('details');d.open=expanded;const s=document.createElement('summary');s.textContent=title;const grid=document.createElement('div');grid.className='mobile-menu-grid';for(const item of items){const b=document.createElement('button');b.type='button';b.textContent=item.label;b.addEventListener('click',()=>{closeDrawer();if(item.zoom){setZoom(zoom+item.zoom);return}if(item.resetZoom){setZoom(1);return}item.node?.click()});grid.append(b)}d.append(s,grid);drawer.append(d);return d}
+const proxy=(label,selector)=>({label,node:$(selector)});
+group('🏠 房间', [proxy('一楼客厅','#living'),proxy('二楼卧室','#bedroom'),proxy('回到小家','#reset')],true);
+const daily=[...$$('#lifePanel [data-moment]')].map(b=>({label:b.querySelector('b')?.textContent||b.textContent,node:b}));
+group('💞 两个人的日常',daily);
+const interactions=[...$$('#characterControls [data-action]')].map(b=>({label:b.textContent.trim(),node:b}));
+interactions.push(proxy('归位人物和宠物','#resetPeople'));
+const careButtons=[...$$('[data-care]')].map(b=>({label:b.textContent.trim(),node:b}));
+group('🐾 人物与宠物',interactions.concat(careButtons));
+group('☁️ 天气和时间',[proxy('切换季节','#season'),proxy('切换天气','#weather'),proxy('切换昼夜','#night')]);
+group('📚 小家和纪念',[proxy('生活手账','#journalButton'),proxy('我们的日常','#lifeButton'),proxy('衣帽间','#wardrobeButton'),proxy('装饰小家','#shopButton'),proxy('回忆盒','#memo')]);
+const zoomRow=document.createElement('div');zoomRow.className='mobile-zoom';zoomRow.innerHTML='<button aria-label="缩小场景">−</button><span>双指捏合也可以缩放场景</span><button aria-label="放大场景">＋</button><button aria-label="重置场景缩放">↺</button>';drawer.append(zoomRow);
+let zoom=Math.max(.85,Math.min(1.8,Number(localStorage.getItem('yy-scene-zoom-v2'))||1));
+function setZoom(n,persist=true){zoom=Math.max(.85,Math.min(1.8,n));sceneWrap?.style.setProperty('--scene-zoom',zoom);if(persist)localStorage.setItem('yy-scene-zoom-v2',String(zoom));if(drawer.classList.contains('open'))$('.mobile-zoom span',drawer).textContent=`场景缩放 ${Math.round(zoom*100)}% · 双指捏合缩放`}
+setZoom(zoom);const zoomButtons=$$('.mobile-zoom button',drawer);zoomButtons[0].addEventListener('click',()=>setZoom(zoom-.15));zoomButtons[1].addEventListener('click',()=>setZoom(zoom+.15));zoomButtons[2].addEventListener('click',()=>setZoom(1));
+// 双指缩放场景；进入捏合时先结束单指拖动，避免和人物移动冲突。
+const points=new Map();let pinch=null;
+main?.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===2){const [a,b]=[...points.values()];pinch={distance:Math.hypot(a.x-b.x,a.y-b.y),zoom};const dragged=$('.dragging',main);if(dragged){const firstId=[...points.keys()][0];dragged.dispatchEvent(new PointerEvent('pointercancel',{pointerId:firstId,bubbles:true}));try{dragged.releasePointerCapture(firstId)}catch{}}e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false});
+main?.addEventListener('pointermove',e=>{if(!pinch||!points.has(e.pointerId))return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});const [a,b]=[...points.values()];setZoom(pinch.zoom*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(1,pinch.distance),false);e.preventDefault();e.stopImmediatePropagation()},{capture:true,passive:false});
+function finishPointer(e){if(!points.has(e.pointerId))return;if(pinch){e.preventDefault();e.stopImmediatePropagation()}points.delete(e.pointerId);if(points.size<2){pinch=null;localStorage.setItem('yy-scene-zoom-v2',String(zoom))}}
+main?.addEventListener('pointerup',finishPointer,{capture:true,passive:false});main?.addEventListener('pointercancel',finishPointer,{capture:true,passive:false});
+window.addEventListener('resize',()=>{if(!matchMedia('(max-width:900px)').matches)closeDrawer()},{passive:true});
+})();
+if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}))}
+</script></body></html>
