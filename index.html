@@ -93,13 +93,24 @@ body.immersive #stage>.top,body.immersive #stage>#special,body.immersive #stage>
 #screenclose{top:14px;right:12px;font-size:12px}#shutter{bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:50%;width:46px;height:46px;border:3px solid white;background:#ffffffb3;box-shadow:0 0 0 3px #3421366e,inset 0 0 0 3px #44243e8a}
 @media(max-width:348px){#content .strow button{font-size:12px}.printgrid{gap:5px}#content .printPick{font-size:10px}}
 
-</style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"></head><body>
+#walkBar{display:flex;gap:6px;margin-top:8px;justify-content:center}
+ #walkBar button{flex:1;max-width:150px;min-height:35px;border-radius:17px;background:#fff6e6df;color:#713d37;font-size:13px;font-weight:600;letter-spacing:1px;padding:6px 3px;box-shadow:inset 0 0 0 1px #bd81523b,0 2px 6px #59261b22}
+ #walkBar button:first-child{background:#813f45;color:#fff4dd}
+ .keeps .choice{padding:7px 7px 10px;background:#fffaf1;display:grid;gap:6px;align-content:start}
+ .keeps canvas{width:100%;border-radius:10px}
+ .keeps small{font:12px Georgia;letter-spacing:1px;color:#a66d57;margin:0}
+ .keeps b{line-height:1.45;font-size:13px;white-space:normal}
+ #syncText{padding:14px;font-size:14px}
+ @media(max-width:760px) and (max-height:720px){#walkBar{margin-top:4px}#walkBar button{min-height:30px;font-size:12px}}
+ @media(orientation:portrait) and (max-height:815px){main{width:min(100%,max(278px,calc(75dvh - 176px)));gap:7px;padding-block:8px}#bar .hint{display:none}#talk{min-height:56px;padding-block:8px;font-size:13px}}
+ @media(orientation:portrait) and (max-height:620px){main{width:min(100%,max(254px,calc(75dvh - 158px)));gap:6px;padding-block:6px}#talk{font-size:12px}}
+ </style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"></head><body>
 <div id=wall></div><main>
 <section id=stage><div id=boot role=status><b>依依和哥哥的小家</b><progress id=meter max=10 value=0></progress><small>正在点亮窗边的灯…</small></div><button id=screenclose data-a=zenEnd hidden>退出</button><button id=shutter aria-label="拍照" data-a=zenShot hidden></button><canvas id=scene width=768 height=1024 aria-label="窗下的小家，点人物、猫狗、窗户或家具互动。也可以打开日常菜单。" tabindex=0></canvas>
 <div class=top><div class=switch><button id=living data-a="room0">客厅</button><button id=bedroom data-a="room1">卧室</button><button id=yard data-a=room2>露台</button><button id=kitchen data-a=room3>厨房</button><button id=garden data-a=room4>花园</button></div><div class=actions><button class=glass id=season data-a=season title="春晨与冬夜"></button><button class=glass id=sound title="环境声" aria-label="环境声" data-a=sound></button><button class=glass data-a=photo aria-label="拍立得" title="拍立得" id=camera></button></div></div><button id=special hidden></button><button id=ticker data-a=focus hidden></button><button id=find data-a=clue hidden></button></section>
 <aside id=identity><div><span id=clockline></span><button id=stars data-a=tasks></button></div><h1>依依和哥哥的小家</h1><span id=days></span></aside>
 <button id=talk data-a=next aria-live=polite><b id=who>郁见初</b><span id=line></span></button>
-<section id=bar><nav id=dock></nav><div class=links><button class=outline data-a=hunt>✧　找星星</button><button class=outline data-a=closet>衣帽间</button></div><span id=tip class=hint>点点房间里的微光，或拖动我们靠近些</span></section>
+<section id=bar><nav id=dock></nav><div id=walkBar><button data-a=walk>一起散步</button><button data-a=memories>回忆簿</button><button id=cloudTab data-a=transfer>搬家备份</button></div><div class=links><button class=outline data-a=hunt>✧　找星星</button><button class=outline data-a=closet>衣帽间</button></div><span id=tip class=hint>点点房间里的微光，或拖动我们靠近些</span></section>
 </main>
 <dialog id=dlg><header><button aria-label="返回" id=back data-a=back>‹</button><h2 id=title></h2><button id=close aria-label="关闭" data-a=close>×</button></header><div id=content></div><div id=notice role=status></div></dialog>
 <div id=toast hidden role=status></div><input type=file id=upload hidden accept=".json,application/json">
@@ -129,7 +140,7 @@ star:'M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z'};
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+strokes[k]+'"/></svg>',btn=(k,t,cl='')=>'<button data-a="'+k+'" class="'+cl+'">'+t+'</button>',row=(...b)=>'<div class=row>'+b.join('')+'</div>',small=t=>'<small>'+t+'</small>';
 $('dock').innerHTML=[['heart','daily','一起'],['paw','pets','猫狗'],['mail','mail','信箱'],['camera','studio','照相馆'],['diary','journal','手账'],['home','menu','小家']].map(([k,a,t])=>btn(a,icon(k)+t)).join('');
 $('camera').innerHTML=icon('camera');$('sound').innerHTML=icon('quiet');$('wall').style.backgroundImage='url('+bg.src+')';
-const homePos=()=>[[282,781],[482,781],[129,855],[634,855],[384,795]],base=()=>({dawn:true,room:4,pose:8,look:[0,0],pos:[homePos(),homePos(),homePos(),homePos(),homePos()],stars:12,mood:[60,60],names:['小雪','栗子'],weather:2,light:0,decor:{},tasks:{},journal:[],mail:[],logs:[],album:[],read:[],flags:{},spark:true,slow:matchMedia('(prefers-reduced-motion: reduce)').matches});
+const homePos=()=>[[282,781],[482,781],[129,855],[634,855],[384,795]],base=()=>({dawn:true,room:4,pose:0,live:true,look:[0,0],pos:[homePos(),homePos(),homePos(),homePos(),homePos()],stars:12,mood:[60,60],names:['小雪','栗子'],weather:2,light:0,decor:{},tasks:{},journal:[],mail:[],logs:[],album:[],read:[],flags:{},spark:true,slow:matchMedia('(prefers-reduced-motion: reduce)').matches});
 const key='yiyi-flower-v4',read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)??'null')??f}catch{return f}}
 let st=read(key,read('yiyi-winter-v3',read('yiyi-terrace-v2',read('loft0307-v1',null)))),badStore=false,guess=false;
 if(!st){st=base();let old=read('yy-journal-entries-v1',[]),m=read('yiyi-sky-0307-v1',[]),mem=read('yy-memories',[]),pet=read('yy-pet-mood-v1',{});st.journal=(Array.isArray(old)?old:[]).concat((Array.isArray(mem)?mem:[]).filter(Boolean).map(x=>({date:x.date,mood:'回忆',text:x.text}))).filter(x=>x&&typeof x.date==='string'&&typeof x.text==='string');st.mail=Array.isArray(m)?m.filter(x=>x&&typeof x.s==='string'&&typeof x.d==='string'):[];st.mood=[pet?.cat??60,pet?.dog??60];st.stars=Number(read('yy-stars',12))||0;guess=!!(st.journal.length||st.mail.length)}
@@ -189,13 +200,14 @@ function firePaint(c,list){
 }
 let frozen=false;
 function stopShow(){sparks=[];startAt=null;frozen=false}
-function startShow(lastOnly=false){
+function startShow(lastOnly=false){dissolve();
  hide();hunt=false;clue();st.room=2;st.dawn=false;st.weather=4;st.light=0;st.pose=5;st.pos[2][4]=[384,795];clock();stopShow();
  if(st.slow||lastOnly){stillLife();frozen=true}
  else{
  startAt=since();
  [[258,184,1,1,87],[533,205,3,1.6,83],[407,155,0,3,110],[165,230,2,4.7,78],[594,211,1,5,104],[352,163,3,6,86],[428,180,0,7.55,124],[289,218,1,9.1,79],[547,195,2,9.65,107],[362,175,3,10.7,84],[160,222,1,13.16,80],[597,158,2,13.49,91],[407,196,0,13.28,114],[524,251,3,13.88,46]].forEach(([x,y,k,t,r])=>addFlower(x,y,k,startAt+t,r))
  }
+ captureMoment('fireworks','湖上的第一场心形烟花');save();
  if(!st.flags.festival){st.flags.festival=true;log('在湖上点亮了第一场心形烟花')}
  say(frozen?'看，最中间那颗心是你的。点右上角的相机，我们把它带回家。':'依依，手给我。看湖对面，第一颗星要升起来啦。')
 }
@@ -302,7 +314,7 @@ function recipes(){
 function serve(a){
  let num=3*a.m+a.g;st.dessert=a;st.kitchenBook=[a,...st.kitchenBook.filter(v=>3*v.m+v.g!==num)];stepCake=0;crumbs=[];room(3);
  if(st.pose===5||st.pose===7||st.pose===8||st.pose===4)pose(2);
- log('一起做了'+cakeTitle(a));say(specials[num]);burst(384,845);
+ captureMoment('cake'+num,'一起做了'+cakeTitle(a));log('一起做了'+cakeTitle(a));say(specials[num]);burst(384,845);
  if(!today().baked){today().baked=true;st.stars+=3;clock();toast('今天的第一块蛋糕　+3 ✦')}
 }
 
@@ -481,7 +493,7 @@ function pickFlower(){
  let g=st.grove,p=g.pots[plotIndex];if(!p||grown(p)<1)return;
  let n=p.n,first=!g.book.includes(n);g.pots[plotIndex]=null;if(first){g.book.push(n);st.stars+=2}
  if(stems.length<7)stems.push(n);
- log('在花园摘下了'+cultivar[n]);clock();let full=g.book.length===6;
+ captureMoment('flower'+n,'摘下了'+cultivar[n]);log('在花园摘下了'+cultivar[n]);clock();let full=g.book.length===6;
  if(first&&full){st.flags.allBloom=true;st.stars+=6;clock()}
  page('plucked',first?'花册里添了一朵花':'又收获了一朵花','<canvas data-head='+n+' class=specimen></canvas><div class=flowerquote>'+flowerLines[n]+'</div>'+small((first?'首次收集，收到 2 颗星星。':'')+(first&&full?'六种花都齐了！又收到 6 颗星星。':'')+'花册里的花随时都能拿来搭配。')+btn('tie','搭一束花','main wide')+row(btn('pot:'+plotIndex,'再种一朵'),btn('room4','去花园')));iconsBloom()
 }
@@ -543,14 +555,159 @@ function catchWing(x,y){
  if(wingCount<0)wingCount=0;
  burst(a,b,'✧');wingCount++;
  if(wingCount===4){
-  wingCount=-1;if(!st.flags.blueWing){st.flags.blueWing=true;st.stars+=5;log('跟着蓝蝴蝶发现了拱门后的信');clock()}
+  wingCount=-1;if(!st.flags.blueWing){st.flags.blueWing=true;st.stars+=5;captureMoment('blue','蓝蝴蝶带来的信');log('跟着蓝蝴蝶发现了拱门后的信');clock()}
   act('blueNote')
  }else{say(['','它落在右边了，再轻轻碰一下。','这回它飞到左边了，慢慢来。','还差最后一次。看拱门上面的花。'][wingCount]);chip()}
  return true
 }
 
 
-function normalize(a){
+
+let patrol=null,focusPoint=null,walkerTime=0;
+const tau=2*Math.PI,easeInOut=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+function walkTo(x,y){
+ if(st.pose||!st.live||st.slow)return;
+ const p=st.pos[st.room],from=p.slice(0,2).map(q=>[...q]),cx=clamp(x,222,546),cy=clamp(y,681,777);
+ const to=[[cx-100,cy],[cx+100,cy-6]],d=Math.max(...to.map((v,i)=>Math.hypot(v[0]-from[i][0],v[1]-from[i][1])));
+ focusPoint={x,y,until:since()+3};
+ if(d<14)return;
+ patrol={start:since(),len:Math.max(.92,d/115),from,to,steps:Math.max(1,Math.round(d/91)),room:st.room};
+}
+function updateWalk(t){
+ if(!patrol)return;
+ if(st.room!==patrol.room||st.pose||!st.live||st.slow){patrol=null;return}
+ const {start,from,to,len}=patrol;
+ for(let i=0;i<2;i++){
+ const u=easeInOut((t-start-i*.11)/len);
+ st.pos[st.room][i]=[0,1].map(j=>from[i][j]+(to[i][j]-from[i][j])*u)
+ }
+ if(t>=start+len+.12){patrol=null;walkerTime=t+11;captureMoment('walk','第一次一起散步');save()}
+}
+function stroll(){
+ dissolve();let roomId=st.room;hide();st.live=true;st.pose=0;st.slow=false;st.pos[roomId][0]=[175,731];st.pos[roomId][1]=[377,725];
+ walkTo(461,751);clock();say('点点脚下的空地，想去哪儿咱们一起走。点我的眼镜，我会回头看你。')
+}
+function drawWalker(c,id,t,s,ui){
+ if(s.slow)t=2;const girl=id===0,alt=s.look[id],q=ui?patrol:null,delta=q?q.to[id][0]-q.from[id][0]:0;
+ const a=q?(t-q.start-id*.11)/q.len:0,u=easeInOut(a),swing=tau*u*(q?.steps||1),power=q?Math.sin(Math.PI*clamp(a,0,1))**.65:0;
+ const still=girl?1:-1,breathe=Math.sin(t*(girl?2.12:1.88)+id*1.97),idle=still*(.29+.48*Math.sin(t*.91+id*.65));
+ const desired=ui&&focusPoint&&t<focusPoint.until?clamp((focusPoint.x-s.pos[s.room][id][0])/160,-1,1):idle;
+ const facing=idle+(desired-idle)*(q?0:ui&&focusPoint?easeInOut((focusPoint.until-t)/.4)*easeInOut((3-(focusPoint.until-t))/.28):0);
+ const yaw=clamp(facing*(1-power)+Math.sign(delta)*power,-1,1);
+ const stride=power*Math.sin(swing),hip=-98+(girl?1:-7)+4*power*Math.cos(swing*2),coat=girl?(alt?'#dfa6b9':'#f6d3bc'):(alt?'#c0cbd9':'#4e4451'),edge=girl?'#8e594d':'#3f303c',skin='#ffe2cd',hair='#352e37';
+ function path(d,col,out='#513440',w=2){let p=new Path2D(d);if(col){c.fillStyle=col;c.fill(p)}if(out){c.strokeStyle=out;c.lineWidth=w;c.stroke(p)}}
+ function beam(x1,y1,x2,y2,w,col,out=edge){segment(c,x1,y1,x2,y2,w+3,out);segment(c,x1,y1,x2,y2,w,col)}
+ function wash(y1,y2,top,bottom){let g=c.createLinearGradient(0,y1,6,y2);g.addColorStop(0,top);g.addColorStop(1,bottom);return g}
+ c.save();c.lineJoin=c.lineCap='round';c.scale(girl?.95:1,1);
+ for(let k of [-1,1]){
+ let ph=(swing/tau+(k===1?0:.5))%1,flight=ph>.5?Math.sin((ph-.5)*tau):0,side=q?Math.sign(delta||1):still;
+ let shift=(ph<=.5?1-4*ph:-Math.cos((ph-.5)*tau))*Math.min(27,Math.abs(delta)/(q?.steps||1)/4)*side;
+ let ankleX=k*22+shift*clamp(power*3,0,1),ankleY=-15-flight*power*21;
+ let kneeX=(k*19+ankleX)/2+side*flight*12*power,kneeY=(hip+ankleY)/2;
+ beam(k*18,hip,kneeX,kneeY,27,girl?skin:'#3d3846');beam(kneeX,kneeY,ankleX,ankleY,girl?20:25,girl?'#fff1de':'#423c48');
+ oval(c,ankleX+4*yaw,ankleY+6,19,10,'#392932');oval(c,ankleX+4*yaw,ankleY+3,18,10,girl?'#815044':'#49323a');segment(c,ankleX-6,ankleY,ankleX+6,ankleY-1,3,'#d69d7d')
+ }
+ c.translate(2*stride,hip+breathe*1.5);c.rotate(stride*.036);
+ if(girl){
+  c.save();c.rotate(-stride*.06);
+  path('M-83 -148 Q-106 -110 -90 -69 C-81 -44 -124 -22 -92 -2 Q-109 20 -58 23 L61 21 Q94 23 92 4 C119 -20 89 -35 91 -62 Q105 -147 77 -152Z',wash(-140,20,hair,'#50404a'));
+  for(let k of [-1,1]){c.save();c.scale(k,1);path('M74 -126 C101 -67 49 -48 84 -20 Q101 -4 75 10 Q60 11 66 3',null,'#685058',3);c.restore()}c.restore()
+ }
+ for(let k of [-1,1]){
+  const elbow=44*k-k*stride*12,hand=51*k-k*stride*26;
+  beam(k*34,-72,elbow,-44,26,coat);beam(elbow,-44,hand,-14+5*power,23,coat);
+  dot(c,hand,-5,12,edge);dot(c,hand,-5,10,skin);segment(c,hand-10,-18,hand+10,-18,6,'#fff0d9')
+ }
+ c.scale(1+breathe*.016,1+breathe*.021);
+ if(girl){
+ path('M-33 -21 L-60 26 Q-5 43 60 26 L35 -21Z',wash(-18,32,'#a65062','#de8783'));
+ for(let k=-3;k<=3;k++)segment(c,k*10,-9,k*14,25,2,'#b76167')
+ }
+ path('M-38 -73 Q0 -106 38 -73 L45 -2 Q8 13 -44 -2Z',wash(-80,6,coat,girl?'#eab597':alt?'#8192ac':'#342e3b'),edge);
+ path('M-35 -67 L-4 -45 L31 -68 L14 -83 L-19 -83Z','#fff2d9',edge);
+ segment(c,0,-50,0,-3,1.5,edge);
+ for(let j=0;j<3;j++)dot(c,6,-39+j*14,2.6,'#eeba79');
+ if(girl){for(let k of [-1,1]){c.save();c.scale(k,1);path('M0 -58 Q30 -75 21 -45 L3 -53 L11 -32 L1 -37Z','#a7465f','#923951');c.restore()}}
+ c.translate(yaw*5,-155+breathe*2.3);c.rotate(-yaw*.072+.019*Math.sin(2.1*t)+stride*.026);
+ const h=girl?96:91;
+ oval(c,0,-11,h+4,94,'#342532');oval(c,0,-13,h+2,90,wash(-92,16,'#302a32','#4a3d44'));
+ if(!girl){
+ for(let i=-3;i<=3;i++){c.save();c.rotate(i*.4);path('M-26 -72 Q-5 -113 29 -96 Q14 -89 32 -63',hair,hair);c.restore()}
+ }
+ for(let k of [-1,1]){dot(c,k*80,25,16,'#a96d61');dot(c,k*80,25,14,skin);dot(c,k*83,26,7,'#e5a083')}
+ c.save();c.translate(yaw*9,0);c.scale(1-.05*yaw*yaw,1);
+ path('M-81 -9 Q-83 -77 0 -74 Q83 -77 81 -9 L78 30 Q74 76 0 82 Q-74 76 -78 30Z',wash(-3,67,'#f9d5bf','#ffead9'),'#754947',2);
+ c.translate(yaw*13,0);
+ const blinkPeriod=girl?3.7:4.4,bt=(t+id*.86)%blinkPeriod;
+ let lid=s.slow?1:1-Math.max(0,1-Math.abs(bt-.15)/.13);
+ for(let k of [-1,1]){
+  c.save();c.translate(k*(35-yaw*yaw*2),20);c.scale(1-k*yaw*.17,1);
+  oval(c,8*k,24,17,7,'#f1978f99');
+  path('M-14 -24 Q0 -31 12 -25',null,'#654043',3);
+  if(lid<.22)path('M-15 2 Q-1 10 15 2',null,'#412734',4);
+  else{
+   c.save();c.scale(1,lid);oval(c,0,2,16,20,'#fff6e9');oval(c,yaw*3,1,13.5,18,'#422634');oval(c,yaw*3,8,11,10,'#955541');oval(c,yaw*3,0,8,14,'#321e30');dot(c,yaw*3-5,-7,5.5,'#fff');dot(c,yaw*3+5,9,2.5,'#fff5d3');
+   path('M-16 -5 Q-5 -25 15 -11',null,'#35252e',4);c.restore()
+  }
+  if(!girl){c.beginPath();c.roundRect(-27,-20,54,44,16);c.strokeStyle='#372b37';c.lineWidth=4.8;c.stroke()}
+  c.restore()
+ }
+ if(!girl)path('M-8 15 Q0 10 8 15',null,'#372b37',4);
+ path('M-10 51 Q0 60 10 51',null,'#a74e52',3.2);
+ c.restore();
+ c.save();c.translate(yaw*8,-3+breathe*.6);
+ path(girl?'M-90 5 Q-102 -96 -4 -98 Q94 -101 90 16 Q70 -3 55 -42 Q55 -17 60 -7 Q28 -14 14 -49 Q18 -23 4 -14 Q-22 -26 -29 -54 Q-34 -22 -58 -10 L-57 -31 Q-66 -3 -88 10Z':'M-88 5 C-110 -52 -46 -104 7 -99 Q96 -99 88 21 L60 -30 Q64 -15 57 -10 Q33 -17 28 -43 Q27 -22 9 -10 L12 -37 Q-28 -7 -54 -9 L-34 -37 Q-58 -9 -88 5Z',wash(-92,5,'#302a32','#473843'),hair,3);
+ for(let i=0;i<4;i++){c.save();c.rotate((i-1.5)*.44);path('M-39 -72 Q-3 -102 22 -75',null,'#55434b',2.5);c.restore()}
+ if(girl){c.translate(-67,-62);c.rotate(-.45+stride*.04);for(let k of [-1,1]){c.save();c.scale(k,1);path('M0 1 Q42 -38 38 -10 L33 15 Q29 25 3 6 L17 41 L2 32Z','#fff1d6','#b77c66');c.restore()}dot(c,0,2,9,'#e9bd9d')}
+ c.restore();c.restore()
+}
+
+
+let fadeAt=0,oldFrame=null,saveHook=null;
+function dissolve(){
+ patrol=null;focusPoint=null;walkerTime=since()+18;
+ if(st.slow||!ready)return;
+ oldFrame=document.createElement('canvas');oldFrame.width=C.width;oldFrame.height=C.height;oldFrame.getContext('2d').drawImage(C,0,0);fadeAt=since()
+}
+function redraw(t){
+ if(!drag&&!document.hidden){
+  if(!saveHook&&st.live&&!st.pose&&!patrol&&!st.quiet&&!st.slow&&!st.focus&&!hunt&&wingCount<0&&t>walkerTime&&t>quietUntil){
+   walkerTime=t+22;walkTo(st.pos[st.room][0][0]>280?275:490,725+Math.random()*75)
+  }
+  updateWalk(t)
+ }
+ render(ctx,st,t,true);
+ if(oldFrame){let u=easeInOut((t-fadeAt)/.42);if(u>=1)oldFrame=null;else{ctx.save();ctx.globalAlpha=1-u;ctx.drawImage(oldFrame,0,0);ctx.restore()}}
+}
+function captureMoment(id,title,pic){
+ if(st.memories.some(e=>e.id===id))return;
+ const frame=pic?JSON.parse(JSON.stringify(pic)):snapshot();
+ if(id==='fireworks')frame.flowers=[[160,222,1,1.34,80],[597,158,2,1.01,91],[407,196,0,1.22,114],[524,251,3,.62,46]];
+ frame.caption=title.slice(0,16);
+ st.memories.unshift({id,title,shot:frame,stamp:Date.now()})
+}
+function moments(offset=0){
+ let list=st.memories,first=Math.max(0,Math.min(offset||0,list.length-1));
+ page('memories:'+first,'回忆簿 · '+list.length+' 个瞬间',small('初次散步、拥抱、花开和烟花都会自动收好。点开照片可以另存。')+
+ '<div class="duo keeps">'+list.slice(first,first+8).map((a,j)=>btn('recall:'+(first+j),'<canvas data-past='+(first+j)+' width=192 height=256></canvas><b>'+esc(a.title)+'</b><small>'+esc(a.shot.date)+'</small>','choice')).join('')+'</div>'+
+ row(first?btn('memories:'+Math.max(0,first-8),'更新的'):'',list.length>first+8?btn('memories:'+(first+8),'更早的'):'')+
+ row(btn('album','手动相册'),btn('backupfile','备份全部存档','main'))+small('回忆不会按时间清除。清理浏览器或更换设备前，记得备份。'))
+ for(const el of document.querySelectorAll('[data-past]')){
+  const c=el.getContext('2d'),p=list[+el.dataset.past].shot;c.scale(.25,.25);render(c,p,p.t)
+ }
+}
+function backupBefore(){
+ try{localStorage.setItem(key+'.before',JSON.stringify(st));return true}catch{return confirm('无法在本机额外保留旧版。确定已自行导出并继续？')}
+}
+function transfer(){
+ page('transfer','搬家与存档',small('这里的进度只保存在当前浏览器。想在几台设备接着玩，先导出，再从聊天里的私人小家链接进入。')+item('第一步 · 带走回忆','文件含相册、手账和信件，请私下保管。',btn('backupfile','导出存档','main'))+item('第二步 · 入住私人小家','用同一个账号登录私人小家，点「云存档」导入文件，再开启同步。')+btn('load','导入到当前设备','wide')+btn('backup','存档与设置','wide'))
+}
+
+
+ function normalize(a){
+ a.live=a.live!==false;
+ if(!Array.isArray(a.memories))a.memories=[];
+ 
  initGarden(a);
  while(a.pos.length<5)a.pos.push(homePos());
  a.dessert=tidyCake(a.dessert)?a.dessert:null;
@@ -643,7 +800,7 @@ function scope(){
 }
 function lightStar(){
  let a=starPage;if(st.routes[a]>=charts[a][1].length)return;st.routes[a]++;
- if(st.routes[a]===charts[a][1].length&&!st.flags['map'+a]){if(a===2)st.flags.letter3=true;st.flags['map'+a]=true;st.stars+=5;log('连成了「'+charts[a][0]+'」');clock();toast(a===2?'收到一张新明信片和 5 颗星星。':'第一次点亮这张图，收到 5 颗星星。')}
+ if(st.routes[a]===charts[a][1].length&&!st.flags['map'+a]){if(a===2)st.flags.letter3=true;st.flags['map'+a]=true;st.stars+=5;captureMoment('map'+a,charts[a][0]);log('连成了「'+charts[a][0]+'」');clock();toast(a===2?'收到一张新明信片和 5 颗星星。':'第一次点亮这张图，收到 5 颗星星。')}
  save();scope()
 }
 function wishes(){
@@ -653,7 +810,7 @@ function wishes(){
 
 
 const poses=['并肩','抱抱','牵手','读书','打盹','仰望星空','背靠背','共撑一把伞','送你花'],skies=['落雪','细雨','花瓣','萤火','晴夜'],lights=['暖灯','暮蓝','晚安'],labels={hug:'抱一下',pet:'摸摸猫狗',memo:'写手账',find:'找到三颗星',photo:'拍一张合照',study:'一起读一段书'};
-function save(){try{localStorage.setItem(key,JSON.stringify(st));badStore=false;return true}catch{badStore=true;return false}}
+function save(){try{localStorage.setItem(key,JSON.stringify(st));badStore=false;if(saveHook)saveHook();return true}catch{badStore=true;return false}}
 function today(){if(st.tasks.d!==day())st.tasks={d:day(),found:[]};return st.tasks}
 function clock(){today();if(st.room!==4||hunt)wingCount=-1;chip();if(st.room!==2||st.dawn)stopShow();document.body.classList.toggle('outside',st.room===2||st.room===4);$('tip').textContent=st.room===4?'点花盆种花，跟着蓝蝴蝶找一封信':st.room===3?'点烤箱做蛋糕，点窗户去花园':st.room===2?'点天空放烟花，点望远镜连星星':'点家具探索小家，或把我们拖到一起';$('season').innerHTML=icon(st.dawn?'moon':'sun');$('season').setAttribute('aria-label',st.dawn?'切换到雪夜':'切换到春晨');$('season').title=$('season').getAttribute('aria-label');document.body.classList.toggle('daylight',!!st.dawn);$('clockline').innerHTML=icon(st.dawn?'sun':'moon')+day().replaceAll('-',' · ');$('days').innerHTML='相伴第 <b>'+days()+'</b> 天　·　'+(st.dawn?'春晨':'冬夜')+' · '+(st.weather===4?'晴':skies[st.weather]);$('stars').innerHTML='✦ <i>'+st.stars+'</i>';['living','bedroom','yard','kitchen','garden'].forEach((x,i)=>$(x).classList.toggle('on',st.room==i));if(!save())$('days').textContent='临时模式 · 请导出存档'}
 let timer;
@@ -706,7 +863,7 @@ function render(c,s,t,ui=false){
  c.save();c.globalAlpha=1;c.translate(x,y-lift);
  if(id===4&&s.pose==2&&!s.slow)c.rotate(.021*Math.sin(t*3))
  if(id===4&&s.pose>=3&&s.light===2)glow(c,0,-160,290,.27);
- blit(c,im,r,0,0,h);
+ if(s.live&&id<2)drawWalker(c,id,t,s,ui);else blit(c,im,r,0,0,h);
  c.restore()
  }
  if(bed===4){let p=ui?gardenView():s.garden;for(let i=2;i<4;i++)planter(c,p?.[i],...coordinates[i],t,.79)}if(bed<2){let v=ui?(st.grove.shelf===bed?st.grove.display:null):s.vase;if(v)homeVase(c,v)}if(s.light==2){c.fillStyle='#19112726';c.fillRect(0,0,768,1024)}
@@ -723,17 +880,21 @@ function render(c,s,t,ui=false){
  c.restore()
 }
 let last=0;
-function loop(t){if((t-last>(st.slow?400:50)||drag)&&(!dlg.open||flash>t/1000)){render(ctx,st,t/1000,true);last=t}requestAnimationFrame(loop)}
+function loop(t){if((t-last>(st.slow?400:32)||drag)&&(!dlg.open||flash>t/1000)){redraw(t/1000);last=t}requestAnimationFrame(loop)}
 function pos(e){let b=C.getBoundingClientRect();return [(e.clientX-b.left)/b.width*768,(e.clientY-b.top)/b.height*1024]}
 function hit(x,y){return boxes(st).reverse().find(o=>Math.abs(o.x-x)<.47*o.w&&y>o.y-o.h&&y<o.y+5)}
 function spotAt(x,y){return spots[st.room].map(([a,b],i)=>[Math.hypot(a-x,b-y),i]).sort((a,b)=>a[0]-b[0])[0]}
 let sceneTap=false;document.addEventListener('pointerdown',e=>{sceneTap=e.target===C},true);document.addEventListener('click',e=>{if(sceneTap&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation()}sceneTap=false},true);C.onpointerdown=e=>{if(document.body.classList.contains('immersive')){goZen(false);return}if(!ready||drag)return;let [x,y]=pos(e),o=hit(x,y),[d,i]=spotAt(x,y);if(hunt)o=null;drag={x,y,id:o?.id,o,i,d,moved:false,pid:e.pointerId};C.setPointerCapture(e.pointerId)}
-C.onpointermove=e=>{if(!drag||drag.pid!==e.pointerId)return;let [x,y]=pos(e),{o}=drag,dx=x-drag.x,dy=y-drag.y;if(!o||Math.hypot(dx,dy)<9&&!drag.moved)return;drag.moved=true;let v=st.pos[st.room][o.id];v[0]=clamp(o.x+dx,o.w/2+2,766-o.w/2);v[1]=clamp(o.y+dy,o.id===2||o.id===3?605:631,966)}
+C.onpointermove=e=>{if(!drag||drag.pid!==e.pointerId)return;let [x,y]=pos(e),{o}=drag,dx=x-drag.x,dy=y-drag.y;if(!o||Math.hypot(dx,dy)<9&&!drag.moved)return;if(o.id<2)patrol=null;drag.moved=true;let v=st.pos[st.room][o.id];v[0]=clamp(o.x+dx,o.w/2+2,766-o.w/2);v[1]=clamp(o.y+dy,o.id===2||o.id===3?605:631,966)}
 C.onpointerup=e=>{if(!drag||drag.pid!==e.pointerId)return;let {i,d,moved,o,x,y}=drag;drag=null;
  if(moved){
  let p=st.pos[st.room];if(!st.pose&&o.id<2&&Math.abs(p[0][0]-p[1][0])<91&&Math.abs(p[0][1]-p[1][1])<95){pose(1);say('再靠近一点，正好可以抱住。');return}
  save();return}
  if(hunt)return catchStar(i,d);if(st.room===4){if(catchWing(x,y))return;if(wingCount>=0){say('看那只扇着翅膀的蓝蝴蝶，点点它就好。');return}let n=coordinates.findIndex(([a,b])=>Math.abs(a-x)<85&&y>=b-202&&y<=b+12);if(n>=0&&(!o||n>1))return act('pot:'+n)}if(st.room<2&&st.grove.display&&st.grove.shelf===st.room&&Math.abs(x-384)<108&&y>805)return act('showVase');if(!o&&st.room===2&&y<290&&!(d<49&&[4,5].includes(i)))return ignite(x,y);if(!o&&st.room===3&&st.dessert&&y>810&&Math.abs(x-384)<181)return act('recipes');
+ if(st.live&&!st.pose&&!st.slow){
+ if(o&&o.id<2){focusPoint={x:x+(o.id?117:-117),y,until:since()+3};burst(x,y,'✦');say(o.id?'嗯，依依，我看着你呢。':'小蝴蝶结歪啦，等我帮你系好。');return}
+ if(!o&&y>585&&d>91){walkTo(x,y);return}
+ }
  if(o){burst(x,y);if(o.id===2||o.id===3)pet(o.id-2);else if(o.id===4)act('daily');else act(o.id?'hug':'closet')}
  else if(d<125)act(spots[st.room][i][2]);else{burst(x,y,'✦');say('点点亮着的地方，或者把我们拖到地毯上你最喜欢的位置。')}}
 C.onpointercancel=()=>{drag=null;save()};C.onkeydown=e=>{if(e.key==='Enter')act('daily')};
@@ -754,9 +915,10 @@ let backdrop=false;dlg.addEventListener('pointerdown',e=>{backdrop=e.target===dl
 function page(k,title,html){backdrop=false;if(k!=='festival')armed=false;if(current&&current!==k&&dlg.open)historyStack.push(current);current=k;$('back').hidden=!historyStack.length;$('back').innerHTML='←';$('title').textContent=title;$('content').innerHTML=html;$('notice').textContent='';if(!dlg.open)dlg.showModal();dlg.scrollTop=0;previews()}
 function previews(){if(!ready)return;document.querySelectorAll('canvas[data-tile]').forEach(a=>{let i=+a.dataset.tile,r=i<6?cut[i]:duos[i-6];a.width=270;a.height=220;blit(a.getContext('2d'),i<6?single:i>=10?walks:pairs,r,135,215,207)})}
 const choice=(k,num,t,on=false)=>btn(k,'<canvas aria-hidden=true data-tile='+num+'></canvas>'+t,on?'choice on':'choice');
-function room(r){hide();st.room=r;if(r!==2&&!(r===4&&st.pose===8)&&[5,7,8].includes(st.pose))st.pose=2;clock();say(r===4?(st.grove.book.length?gardenTalk[1]:gardenTalk[0]):r===3?diner[1]:r===2?(st.dawn?'依依，花瓣落到你肩上了。先别拍掉，我想给你拍张照。':'我把望远镜架好了。点右边的镜筒，来连一颗只属于咱俩的星。'):r?'拖鞋摆在床边。要写手账，还是先来读一小段故事？':st.dawn?'窗台上有一束刚剪的花。挑一朵，夹在手账里吧。':'壁炉还热着呢。小猫把地毯最暖和的那一块占了。');clue()}
-function pose(i){hide();st.pose=i;if(i===7){st.weather=1;st.room=2}else if(i===8){if(st.room!==4)st.room=2;st.dawn=true;st.weather=2;st.light=0}else if(i===5){st.room=2;st.dawn=false;st.weather=0;st.light=0}if(i===4)st.animals=[4,4];else if(st.animals.every(n=>n===4))st.animals=[0,0];
+function room(r){dissolve();hide();st.room=r;if(r!==2&&!(r===4&&st.pose===8)&&[5,7,8].includes(st.pose))st.pose=2;captureMoment('room'+r,['壁炉前的暖光','月亮照进了卧室','湖畔的两个人','第一次走进厨房','走进樱花秘园'][r]);clock();say(r===4?(st.grove.book.length?gardenTalk[1]:gardenTalk[0]):r===3?diner[1]:r===2?(st.dawn?'依依，花瓣落到你肩上了。先别拍掉，我想给你拍张照。':'我把望远镜架好了。点右边的镜筒，来连一颗只属于咱俩的星。'):r?'拖鞋摆在床边。要写手账，还是先来读一小段故事？':st.dawn?'窗台上有一束刚剪的花。挑一朵，夹在手账里吧。':'壁炉还热着呢。小猫把地毯最暖和的那一块占了。');clue()}
+function pose(i){dissolve();hide();st.pose=i;if(i===7){st.weather=1;st.room=2}else if(i===8){if(st.room!==4)st.room=2;st.dawn=true;st.weather=2;st.light=0}else if(i===5){st.room=2;st.dawn=false;st.weather=0;st.light=0}if(i===4)st.animals=[4,4];else if(st.animals.every(n=>n===4))st.animals=[0,0];
  if(i===7||i===8){let tag='letter'+(i-6);if(!st.flags[tag]){st.flags[tag]=true;toast('红邮筒里有一张新明信片。')}}if(i===1)award('hug');if(i>0){st.pos[st.room][4]=[384,795];st.pos[st.room][2]=[124,851];st.pos[st.room][3]=[643,850]}
+ if(i)captureMoment('pose'+i,['','第一次拥抱','牵手跳支舞','书页里的午后','相拥入梦','去湖边看星星','靠在一起读书','两个人一把伞','送你一枝春天'][i]);
  burst(389,414);say(['好啦，各站各的。你可以拉着我去你喜欢的位置。','让我抱一会儿。今天想说什么都行，什么都不说也行。','把手给我，慢一点。踩到我的脚也没关系。','你挑一页念给我听。要是念困了，剩下的我来。','被子再往你那边挪一点。晚安，依依。','你看，我指的那一颗。把愿望写下来，藏到湖对岸去。','你往后靠就好，我帮你撑着。等你翻页，我再喝下一口。','我把伞往你那边挪，你又悄悄挪回来。走到家，咱俩还是各湿了一边肩膀。','花是给你的。最中间那一小枝，留给咱们的书页。'][i]);log('在'+['客厅','卧室','露台','厨房','花园'][st.room]+'里'+poses[i]);clock()}
 function pet(i,feed=false){st.animals[i]=feed?3:1;let n=st.names[i];st.mood[i]=Math.min(100,st.mood[i]+(feed?15:7));let p=st.pos[st.room][2+i];burst(p[0],p[1]-105);say(feed?n+'吃得很认真，连抬头看你的工夫都没有。':i?n+'摇着尾巴，爪子轻轻搭在了你的手心。':n+'把脑袋蹭过来了，像一小团热乎乎的云。',n);award('pet');save()}
 function changeSound(){
@@ -773,7 +935,7 @@ const storyBook=[
 ['失物招领','小狗在地毯下面找到一张小纸条，上面写着“今天的勇气”。它叼着纸条跑遍屋子，最后停在依依脚边。\n\n“早就用完啦。”依依说。\n\n小狗把纸条翻过来，背面还有一行歪歪扭扭的字。\n\n“可以反复使用。第一次，敲一敲门。第二次，点开回复。第三次，明天再想。”'],
 ['午夜钟表匠','家里有两只很固执的钟，一只每到整点就往前跳一格，另一只见它跳，也非要跟着跳。\n\n终于有一天，它们开始从 99 一起跳到 88、77。两只钟高兴极了，依依却气坏了。\n\n后来哥哥在它们中间安了扇小门。只有个位走到零，才准它过去敲一次门。\n\n这一回，两只钟总算肯乖乖地，陪她数完一天了。']];
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
-function snapshot(){return JSON.parse(JSON.stringify({garden:st.room===4?gardenView():null,vase:st.room<2&&st.grove.shelf===st.room?st.grove.display:null,dessert:st.room===3?st.dessert:null,flowers:st.room===2&&!st.dawn?fireworksAt():[],animals:petPoses(),constellation:st.constellation,slow:st.slow,dawn:st.dawn,room:st.room,pose:st.pose,pos:st.pos,look:st.look,light:st.light,weather:st.weather,decor:st.decor,date:day(),t:st.slow?2:performance.now()/1000}))}
+function snapshot(){return JSON.parse(JSON.stringify({live:!!st.live,garden:st.room===4?gardenView():null,vase:st.room<2&&st.grove.shelf===st.room?st.grove.display:null,dessert:st.room===3?st.dessert:null,flowers:st.room===2&&!st.dawn?fireworksAt():[],animals:petPoses(),constellation:st.constellation,slow:st.slow,dawn:st.dawn,room:st.room,pose:st.pose,pos:st.pos,look:st.look,light:st.light,weather:st.weather,decor:st.decor,date:day(),t:st.slow?2:performance.now()/1000}))}
 function photo(o,idx=-1){
  shot=o;page(idx<0?'photo':'view:'+idx,'阁楼拍立得','<canvas id=photo width=840 height=1180></canvas>'+row(idx<0?btn('keep','放进相册','main'):btn('drop:'+idx,'移出相册'),btn('exportpic','保存 PNG'))+small('合照保存画面、题字和日期。若手机无法直接下载，可点“查看大图”再长按保存。')+btn('bigpic','查看大图','wide'));
  if(idx<0){$('photo').insertAdjacentHTML('afterend','<input id="caption" maxlength="16" placeholder="给这张照片写一句话（选填）">');$('caption').value=o.caption||'';$('caption').oninput=e=>{o.caption=e.target.value.slice(0,16);drawPhoto(o)}}drawPhoto(o)}
@@ -880,6 +1042,11 @@ function act(action){
  case 'zen':goZen(true);break;
  case 'zenEnd':goZen(false);break;
  case 'zenShot':goZen(false);act('photo');break;
+ case 'walk':stroll();break;
+ case 'memories':moments(i);break;
+ case 'recall':photo(JSON.parse(JSON.stringify(st.memories[i].shot)));break;
+ case 'transfer':transfer();break;
+ case 'restoreBefore':{let z=read(key+'.before',null);if(z&&validate(z)&&confirm('恢复上次替换前的进度？')&&backupBefore()){st=normalize(z);save();location.reload()}break}
  case 'studio':studio();break;
  case 'chooseFrame':chooseFrame(i);break;
  case 'replaceFrame':photoSet[slot]=available[i];act('back');break;
@@ -991,10 +1158,10 @@ function act(action){
  case 'photo':if(ready){photo(snapshot());flash=performance.now()/1000+.3}break;
  case 'view':photo(st.album[i],i);break;
  case 'bigpic':{let a=document.createElement('img');a.src=$('photo').toDataURL();a.style.width='100%';page('picture','长按保存合照','');$('content').append(a);break}
- case 'keep':if(st.album.length>=60){toast('相册已有 60 张，请先导出并移出几张。');break}st.album.unshift(shot);log('把「'+poses[shot.pose]+'」放进相册');hide();award('photo');say('照片在相册里了。点「小家」里的相册，随时可以翻出来。');break;
+ case 'keep':if(st.album.length>=60){toast('相册已有 60 张，请先导出并移出几张。');break}st.album.unshift(shot);captureMoment('photo'+day(),'今天的第一张合照',shot);log('把「'+poses[shot.pose]+'」放进相册');hide();award('photo');say('照片在相册里了。点「小家」里的相册，随时可以翻出来。');break;
  case 'drop':if(confirm('从本地相册移出这张合照？')){st.album.splice(i,1);save();historyStack=[];current='';act('album')}break;
  case 'exportpic':$('photo').toBlob(b=>{if(b)download(b,'我们_'+shot.date+'_'+poses[shot.pose]+'.png')});award('photo');break;
- case 'album':page(k,'我们的相册',btn('studio','排成一张纪念卡','wide')+btn('photo','拍一张新照片','wide main')+(st.album.length?'<div class=duo>'+st.album.map((p,j)=>btn('view:'+j,'<canvas data-img='+j+' width=192 height=256></canvas>'+esc(p.date)+' · '+poses[p.pose],'choice')).join('')+'</div>':small('先拍一张照片，再按“放进相册”。')));document.querySelectorAll('[data-img]').forEach(a=>{let c=a.getContext('2d'),o=st.album[+a.dataset.img];c.scale(.25,.25);render(c,o,o.t)});break;
+ case 'album':page(k,'我们的相册',btn('memories','翻看自动记录的回忆','wide')+btn('studio','排成一张纪念卡','wide')+btn('photo','拍一张新照片','wide main')+(st.album.length?'<div class=duo>'+st.album.map((p,j)=>btn('view:'+j,'<canvas data-img='+j+' width=192 height=256></canvas>'+esc(p.date)+' · '+poses[p.pose],'choice')).join('')+'</div>':small('先拍一张照片，再按“放进相册”。')));document.querySelectorAll('[data-img]').forEach(a=>{let c=a.getContext('2d'),o=st.album[+a.dataset.img];c.scale(.25,.25);render(c,o,o.t)});break;
 
  case 'mail':page(k,'星夜信箱',btn('posy:-1','哥哥留给你的第一束花','wide')+btn('winterletter','郁见初的跨年信','wide main')+btn('cards','打开湖畔邮局　✧　明信片','wide')+small('门牌 0307　·　郁见初写给依依')+letters.map(([t],j)=>item(t,st.read.includes(j)?'已拆开':'未读',btn('note:'+j,'读信'))).join('')+btn('write','给未来的自己写信','wide main')+mailList());break;
  case 'note':if(!st.read.includes(i)){st.read.push(i);save()}page(action,letters[i][0],'<div class=paper>'+esc(letters[i][1])+'</div>'+btn('write','我也想写一封','wide'));break;
@@ -1003,10 +1170,10 @@ function act(action){
  case 'open':{let o=st.mail[i];if(o.d<=day())page(action,'给 '+o.d+' 的自己','<div class=paper>'+esc(o.s)+'</div>');break}
  case 'journal':remember();page(k,'手账 · '+day(),row(...['好开心','有点累','想撒娇','好紧张','很平静'].map((x,j)=>optional('mood:'+j,x,focusMood===x)))+'<textarea id=words maxlength=5000 rows=5 placeholder="想记住今天的哪一刻？">'+esc(draft)+'</textarea>'+row(btn('savepage','写进今天','main'),btn('archive','翻翻以前'))+small('同一天可以反复修改，写完记得保存。')+'<h3>小纪念日</h3>'+item('我们的第 '+days()+' 天','2026 年 11 月 26 日记为第一天')+item('三月七日','花园纪念日　·　还有 '+untilBirthday()+' 天'));$('words').oninput=e=>draft=e.target.value;break;
  case 'mood':focusMood=['好开心','有点累','想撒娇','好紧张','很平静'][i];act('journal');break;
- case 'savepage':draft=$('words').value.trim();if(!draft&&!focusMood){toast('先留个心情或写一句话吧。');break}st.journal=st.journal.filter(x=>x.date!==writingDay);st.journal.unshift({date:writingDay,text:draft,mood:focusMood});if(!save()){toast('临时模式，请导出存档。');break}hide();award('memo');say(({'好紧张':'慢慢说，想从哪一句开始都可以，我听着。','想撒娇':'那就先欠着今天的道理，把今天的抱抱领了。','好开心':'快让我看看，是什么让小姑娘今天这么开心？','有点累':'今天的页脚，给你盖一枚准时下班的小章。','很平静':'把窗户开一条缝吧。我们一起听会儿风。'})[focusMood]||'这一页收好了。你想记下的小事，过很久再看也会很可爱。');break;
+ case 'savepage':draft=$('words').value.trim();if(!draft&&!focusMood){toast('先留个心情或写一句话吧。');break}st.journal=st.journal.filter(x=>x.date!==writingDay);st.journal.unshift({date:writingDay,text:draft,mood:focusMood});captureMoment('journal'+writingDay,'手账里的一天');if(!save()){toast('临时模式，请导出存档。');break}hide();award('memo');say(({'好紧张':'慢慢说，想从哪一句开始都可以，我听着。','想撒娇':'那就先欠着今天的道理，把今天的抱抱领了。','好开心':'快让我看看，是什么让小姑娘今天这么开心？','有点累':'今天的页脚，给你盖一枚准时下班的小章。','很平静':'把窗户开一条缝吧。我们一起听会儿风。'})[focusMood]||'这一页收好了。你想记下的小事，过很久再看也会很可爱。');break;
  case 'archive':page(k,'以前的手账',st.journal.length?st.journal.map(x=>'<article><b>'+esc(x.date)+'　'+esc(x.mood)+'</b>\n'+esc(x.text)+'</article>').join(''):small('第一页还空着，今天就可以写。'));break;
  case 'logs':page(k,'小家足迹',small('这里记着最近 80 次一起做过的小事。')+st.logs.map(([d,t])=>item(esc(t),esc(d))).join('')+btn('archive','打开手账','wide'));break;
- case 'backup':page(k,'存档与设置',btn('legacy','旧照片、纪念日与原版小家','wide')+item('安静陪伴','暂停闲聊与猫狗的主动互动',btn('toggle:quiet',st.quiet?'已开':'已关'))+item('家具提示','点点微光就能互动',btn('toggle:spark',st.spark?'隐藏':'显示'))+item('减少动态效果','让窗外的景色静下来',btn('toggle:slow',st.slow?'已开':'已关'))+small(badStore?'此浏览器限制本地保存，请及时导出。':'存档留在当前浏览器中。换文件、换设备或清理数据前，请先导出。')+row(btn('backupfile','导出存档','main'),btn('load','导入存档'))+'<h3>关于这间小家</h3>'+small('存档含照片布置、日记和未拆信件，都是明文，请自己保管。可以导入岁岁灯火、星河露台和星夜阁楼的旧存档。导入 JSON 前会请你确认。旧版手写信件另存的 TXT 也可以在这里追加。')+btn('oldletters','从旧版 TXT 追加信件','wide')+small('山间花笺 · 依依与郁见初　0307'));break;
+ case 'backup':page(k,'存档与设置',(read(key+'.before',null)?btn('restoreBefore','恢复上次替换前的进度','wide'):'')+btn('legacy','旧照片、纪念日与原版小家','wide')+item('安静陪伴','暂停闲聊与猫狗的主动互动',btn('toggle:quiet',st.quiet?'已开':'已关'))+item('家具提示','点点微光就能互动',btn('toggle:spark',st.spark?'隐藏':'显示'))+item('减少动态效果','让窗外的景色静下来',btn('toggle:slow',st.slow?'已开':'已关'))+small(badStore?'此浏览器限制本地保存，请及时导出。':'存档留在当前浏览器中。换文件、换设备或清理数据前，请先导出。')+row(btn('backupfile','导出存档','main'),btn('load','导入存档'))+'<h3>关于这间小家</h3>'+small('存档含照片布置、日记和未拆信件，都是明文，请自己保管。可以导入岁岁灯火、星河露台和星夜阁楼的旧存档。导入 JSON 前会请你确认。旧版手写信件另存的 TXT 也可以在这里追加。')+btn('oldletters','从旧版 TXT 追加信件','wide')+small('山间花笺 · 依依与郁见初　0307'));break;
  case 'toggle':st[s]=!st[s];save();act('backup');break;
  case 'backupfile':download(new Blob([JSON.stringify({format:'0307.garden.4',state:st})],{type:'application/json'}),'山间花笺_'+day()+'.json');break;
  case 'load':case 'oldletters':$('upload').accept=k==='load'?'.json':'.txt';$('upload').value='';$('upload').click();break;
@@ -1016,7 +1183,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(b)ac
 function validate(z){
  const arr=(v,n)=>Array.isArray(v)&&v.length===n,idx=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max,str=v=>typeof v==='string',obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
  function scene(a){return obj(a)&&idx(a.room,4)&&idx(a.pose,8)&&idx(a.weather,4)&&idx(a.light,2)&&obj(a.decor)&&arr(a.look,2)&&a.look.every(n=>idx(n,1))&&(arr(a.pos,5)||arr(a.pos,4)&&a.room<4||arr(a.pos,3)&&a.room<3||arr(a.pos,2)&&a.room<2)&&(!a.animals||arr(a.animals,2)&&a.animals.every(v=>idx(v,4)))&&a.pos.every(p=>arr(p,5)&&p.every(q=>arr(q,2)&&q.every(Number.isFinite)))}
- return scene(z)&&idx(z.stars,1e8)&&arr(z.mood,2)&&z.mood.every(v=>idx(v,100))&&arr(z.names,2)&&z.names.every(str)&&obj(z.tasks)&&Array.isArray(z.tasks.found)&&obj(z.flags)&&Array.isArray(z.journal)&&z.journal.every(o=>str(o.text)&&str(o.date))&&Array.isArray(z.mail)&&z.mail.every(o=>str(o.s)&&str(o.d)&&/^\d{4}-\d\d-\d\d$/.test(o.d))&&Array.isArray(z.album)&&z.album.every(a=>scene(a)&&str(a.date)&&Number.isFinite(a.t))&&Array.isArray(z.read)&&Array.isArray(z.logs)&&z.logs.every(a=>arr(a,2)&&a.every(str))
+ return scene(z)&&(!z.memories||Array.isArray(z.memories)&&z.memories.every(m=>m&&str(m.id)&&str(m.title)&&scene(m.shot)&&str(m.shot.date)&&Number.isFinite(m.shot.t)))&&idx(z.stars,1e8)&&arr(z.mood,2)&&z.mood.every(v=>idx(v,100))&&arr(z.names,2)&&z.names.every(str)&&obj(z.tasks)&&Array.isArray(z.tasks.found)&&obj(z.flags)&&Array.isArray(z.journal)&&z.journal.every(o=>str(o.text)&&str(o.date))&&Array.isArray(z.mail)&&z.mail.every(o=>str(o.s)&&str(o.d)&&/^\d{4}-\d\d-\d\d$/.test(o.d))&&Array.isArray(z.album)&&z.album.every(a=>scene(a)&&str(a.date)&&Number.isFinite(a.t))&&Array.isArray(z.read)&&Array.isArray(z.logs)&&z.logs.every(a=>arr(a,2)&&a.every(str))
 }
 $('upload').onchange=async e=>{
  let f=e.target.files[0];if(!f)return;
@@ -1027,10 +1194,11 @@ $('upload').onchange=async e=>{
  let b=a.filter(x=>!st.mail.some(o=>x.d===o.d&&o.s===x.s));st.mail.unshift(...b);save();toast('新增 '+b.length+' 封信。');return}
  let z=JSON.parse(s);if(!['0307.loft.1','0307.terrace.2','0307.winter.3','0307.garden.4'].includes(z.format)||!validate(z.state))throw Error();
  if(!confirm('导入会替换这间阁楼里的本地记录，确定继续？'))return;
- stopShow();photoSet=[];inscription='';available=[];stems=[];dedication='';bow=0;wingCount=-1;stepCake=0;crumbs=[];st=normalize(z.state);wishDraft='';starPage=0;writingDay=maildate=writing=draft=focusMood='';hunt=false;clue();hide();clock();say('欢迎回来。你的东西，还是放在熟悉的地方。')
+ if(!backupBefore())return;patrol=null;stopShow();photoSet=[];inscription='';available=[];stems=[];dedication='';bow=0;wingCount=-1;stepCake=0;crumbs=[];st=normalize(z.state);wishDraft='';starPage=0;writingDay=maildate=writing=draft=focusMood='';hunt=false;clue();hide();clock();say('欢迎回来。你的东西，还是放在熟悉的地方。')
  }catch{toast('没有读懂这个文件，请选本版存档或旧版另存的信件。')}
 }
-hello();markVisit();clock();setInterval(()=>{if(st.tasks.d!==day()){clock();clue()}},30000)
+captureMoment('room'+st.room,['壁炉前的暖光','月亮照进了卧室','湖畔的两个人','第一次走进厨房','走进樱花秘园'][st.room]);
+ hello();markVisit();clock();setInterval(()=>{if(st.tasks.d!==day()){clock();clue()}},30000)
 
 
 function remaining(){let a=st.focus;return !a?0:Math.max(0,a.end?Math.ceil((a.end-Date.now())/1000):a.left)}
@@ -1041,7 +1209,7 @@ function tick(){
  if(!Number.isFinite(a.min)||!Number.isFinite(a.left)||!Number.isFinite(a.end)){delete st.focus;chip.hidden=true;return}
  let n=remaining()
  if(n<=0){
- st.focus=null;chip.hidden=true;let d=today();d.minutes=(Number(d.minutes)||0)+a.min;log('一起读了 '+a.min+' 分钟 · '+a.label);award('study');clock();say('时间到。书签夹在这一页，你先伸个懒腰，陪我望一会儿窗外。');if(current==='focus')act('focus');return
+ st.focus=null;chip.hidden=true;let d=today();d.minutes=(Number(d.minutes)||0)+a.min;captureMoment('study'+day(),'一起读了 '+a.min+' 分钟');log('一起读了 '+a.min+' 分钟 · '+a.label);award('study');clock();say('时间到。书签夹在这一页，你先伸个懒腰，陪我望一会儿窗外。');if(current==='focus')act('focus');return
  }
  chip.hidden=hunt;chip.textContent=(a.end?'共读　':'暂停　')+timeFmt(n);
  if($('remain'))$('remain').textContent=timeFmt(n)
