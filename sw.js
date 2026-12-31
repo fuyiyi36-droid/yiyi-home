@@ -1,4 +1,4 @@
-const VERSION='yiyi-home-walk-20261231-2';
+const VERSION='yiyi-home-rose-20261231-3';
 const FILES=['./','./index.html','./classic.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',...['arch','bake','pair','petArt','petals','room','single','spring','walks','yard'].map(n=>'./lantern/'+n+'.webp'),...['actor-brother-v2','actor-yiyi-v2','actor-brother','actor-yiyi'].map(n=>'./assets/'+n+'.png')];
 const paths=new Set(FILES.map(k=>new URL(k,self.registration.scope).pathname));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
