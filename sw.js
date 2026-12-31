@@ -1,5 +1,5 @@
-const VERSION='yiyi-home-breakfast-20270101-6';
-const FILES=['./','./index.html','./classic.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',...['breakfast','morning','bedtime','arch','bake','pair','petArt','petals','room','single','spring','walks','yard'].map(n=>'./lantern/'+n+'.webp'),...['actor-brother-v2','actor-yiyi-v2','actor-brother','actor-yiyi'].map(n=>'./assets/'+n+'.png')];
+const VERSION='yiyi-home-ribbons-20270101-7';
+const FILES=['./','./index.html','./classic.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',...['study','evening','keys','wash','breakfast','morning','bedtime','arch','bake','pair','petArt','petals','room','single','spring','walks','yard'].map(n=>'./lantern/'+n+'.webp'),...['actor-brother-v2','actor-yiyi-v2','actor-brother','actor-yiyi'].map(n=>'./assets/'+n+'.png')];
 const paths=new Set(FILES.map(k=>new URL(k,self.registration.scope).pathname));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(VERSION);
