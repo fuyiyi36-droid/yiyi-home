@@ -177,13 +177,22 @@ body.immersive #stage>.top,body.immersive #stage>#special,body.immersive #stage>
 #content .furn7 canvas{width:63px}
 #content .entry7 .row button{font-size:13px;padding-inline:4px}
 #content .entry7 button.postPic{display:block}
+#bar{min-width:0;padding-top:10px}
+#callForm{display:flex;align-items:center;padding:4px;gap:5px;border-radius:25px;margin:0 0 10px;background:#fff4e5;box-shadow:0 2px 9px #38122425}
+#callForm input{background:transparent;border:0;color:#65353f;flex:1;min-width:0;margin:0;font-size:16px;padding:0 3px;border-radius:8px}
+#callForm input::placeholder{color:#906461;font-size:14px}
+#callForm button{background:#853e4c;color:#fff3df;min-height:36px;padding:5px 15px;border-radius:20px;font-size:14px}
+#callForm button:first-child{background:#f2ddce;color:#83404d;font-size:21px;padding:0;width:36px}
+#callForm:focus-within{box-shadow:0 0 0 2px #ecbb85}
+@media(max-aspect-ratio:11/10),(max-width:720px){#bar{padding:0}#callForm{margin:0 0 4px}main{gap:7px;width:min(100%,max(310px,calc(75dvh - 203px)),630px)}}
+@media(orientation:portrait) and (max-height:815px){main{width:min(100%,max(293px,calc(75dvh - 212px)))}}
 </style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"></head><body>
 <div id=wall></div><main>
-<section id=stage><div id=boot role=status><b>依依和哥哥的小家</b><progress id=meter max=15 value=0></progress><small>正在点亮窗边的灯…</small></div><button id=screenclose data-a=zenEnd hidden>退出</button><button id=shutter aria-label="拍照" data-a=zenShot hidden></button><canvas id=scene width=768 height=1024 aria-label="窗下的小家，点人物、猫狗、窗户或家具互动。也可以打开日常菜单。" tabindex=0></canvas>
+<section id=stage><div id=boot role=status><b>依依和哥哥的小家</b><progress id=meter max=16 value=0></progress><small>正在点亮窗边的灯…</small></div><button id=screenclose data-a=zenEnd hidden>退出</button><button id=shutter aria-label="拍照" data-a=zenShot hidden></button><canvas id=scene width=768 height=1024 aria-label="窗下的小家，点人物、猫狗、窗户或家具互动。也可以打开日常菜单。" tabindex=0></canvas>
 <div class=top><div class=switch><button id=living data-a="room0">客厅</button><button id=bedroom data-a="room1">卧室</button><button id=yard data-a=room2>露台</button><button id=kitchen data-a=room3>厨房</button><button id=garden data-a=room4>花园</button></div><div class=actions><button class=glass id=season data-a=season title="春晨与冬夜"></button><button class=glass id=sound title="环境声" aria-label="环境声" data-a=sound></button><button class=glass data-a=photo aria-label="拍立得" title="拍立得" id=camera></button></div></div><button id=special hidden></button><button id=ticker data-a=focus hidden></button><button id=find data-a=clue hidden></button></section>
 <aside id=identity><div><button id=clockline data-a=timeRoom title="北京时间与昼夜设置"></button><button id=stars data-a=tasks></button></div><h1>依依和哥哥的小家</h1><button id=days data-a=calendar title="恋爱日历"></button></aside>
 <button id=talk data-a=next aria-live=polite><b id=who>郁见初</b><span id=line></span></button>
-<section id=bar><nav id=dock></nav><div id=walkBar><button id=roomList data-a=rooms>房间</button><button id=outOrPillow data-a=walk>一起散步</button><button data-a=memories>回忆簿</button><button id=cloudTab data-a=transfer>搬家备份</button></div><div class=links><button class=outline data-a=hunt>✧　找星星</button><button class=outline data-a=closet>衣帽间</button></div><span id=tip class=hint>点点房间里的微光，或拖动我们靠近些</span></section>
+<section id=bar><form id="callForm" autocomplete="off"><button type="button" data-a="roomWords" aria-label="互动短句" title="互动短句">＋</button><input id="callWords" type="text" aria-label="跟见初说话" maxlength="100" enterkeyhint="send" placeholder="跟见初说「来睡觉」…"><button type="submit" aria-label="发送互动">发送</button></form><nav id=dock></nav><div id=walkBar><button id=roomList data-a=rooms>房间</button><button id=outOrPillow data-a=walk>一起散步</button><button data-a=memories>回忆簿</button><button id=cloudTab data-a=transfer>搬家备份</button></div><div class=links><button class=outline data-a=hunt>✧　找星星</button><button class=outline data-a=closet>衣帽间</button></div><span id=tip class=hint>点点房间里的微光，或拖动我们靠近些</span></section>
 </main>
 <dialog id=dlg><header><button aria-label="返回" id=back data-a=back>‹</button><h2 id=title></h2><button id=close aria-label="关闭" data-a=close>×</button></header><div id=content></div><div id=notice role=status></div></dialog>
 <div id=toast hidden role=status></div><input type=file id=upload hidden accept=".json,application/json">
@@ -395,10 +404,11 @@ function chat7(f){
  st.banter.filter(x=>x[0]===k).map(([,l,r])=>'<div class="msg7 mine7">'+esc(l)+'</div><div class="msg7">'+esc(r)+'</div>').join('')+'</div>'+
  row('<input id="lineTo" type="text" maxlength=100 placeholder="留一句话">',btn('chatLine:'+Number(f),'发送','main'))+
  row(...lines7.slice(f?3:0,f?6:3).map((v,i)=>btn('quickLine:'+(i+(f?3:0)),v)))+
- btn('tickets','挑一张约会券','wide')+small('预设对白，保留最近 60 组消息。'));
+ btn('tickets','挑一张约会券','wide')+small('本地预设对白，试试发「抱抱我」让见初走过来。保留最近 60 组消息。'));
  let b=$('bubbles7');b.scrollTop=b.scrollHeight
 }
 function say7(f,l){
+ if(!f&&/先.*(睡|躺|床)|睡觉|来睡|上床|晚安|困|陪我睡|睡吧|被窝|过来|抱|贴贴|亲|啵|mua|摸摸|揉揉|背我|电影|影院|沙发|看海|海边|沙滩|刷牙|洗漱|看书|学习|书房|回家|玄关|起床|醒醒|早安|赖床|再睡会|开灯|关灯/i.test(l)){hide();runCall(l);return}
  if(!l)return toast('先写一句吧。');
  let r=f?(/海|贝壳/.test(l)?'点点　我要找一颗粉色的贝壳！':/合照/.test(l)?'郁见初　你站中间，点点不许跑。':'点点　收到！我在玄关等你们。'):
  /困|晚安|睡/.test(l)?'被子已经铺好了。今晚的枕边信写了吗？':/抱|想你/.test(l)?'好，伸手。今天这个抱抱可以久一点。':/电影/.test(l)?'我去拿爆米花，沙发靠窗的位置留给你。':/亲/.test(l)?'mua～再送你一颗草莓。':'收到啦，我把这句留在我们的小手机里。';
@@ -520,7 +530,7 @@ function filmMenu(){
 function atFilm(t){return holdFilm??Math.max(0,t-filmAt)}
 function movieFrame(t){let p=choicesForWall().filter(p=>p.trip!==1);return p[Math.floor(atFilm(t)/5)%p.length]}
 function frame7(){
- let a={suits:st.suits,trip:st.trip};
+ let a={suits:st.suits,trip:st.trip};if(waiting(st)){a.waiting=true;a.nearBed=bedsideWalk?easeInOut((since()-bedsideWalk.start-.74)/2.2):0}
  if(st.trip===0)Object.assign(a,{shells:st.shells,sand:st.sand});
  else if(st.trip===1){a.reel=st.reel;a.filmSecond=atFilm(since());if(st.reel===2)a.filmStill=movieFrame(since())}
  else if(st.trip===2)Object.assign(a,{treeAge:days(),treeStage:growth7(st),treeText:st.treeText});
@@ -624,6 +634,110 @@ function tripTap(x,y){
  if(n===5&&++taps7>=3){enterWing('keys');return}
  say(n===3?'啵。换我来亲你了。':n===4?'好啦，头发又被我揉乱了。':'扶好啦，还有 '+(3-taps7)+' 步到家。')
 }
+const waitingArt=pic('./lantern/moonroom.webp');
+const waiting=s=>s.waiting===true&&inBed(s)&&!s.dawn;
+let bedsideWalk=null,bubbleUntil=0,voiceTime=0,voiceSide=0;
+function moonSay(line,side=1){
+ say(line);voiceTime=since();voiceSide=side;bubbleUntil=voiceTime+5.5;quietUntil=voiceTime+12
+}
+function startWaiting(){
+ dissolve();hide();leaveCloseup();coming=null;hunt=false;wingCount=-1;stopShow();
+ Object.assign(st,{waiting:true,room:1,pose:4,dawn:false,light:0,animals:[4,4]});
+ clue();clock();moonSay('你先暖暖被窝，等我读完这一页。想让我过来就叫我。')
+}
+function callBed(){
+ if(inBed(st)&&!st.dawn&&!waiting(st)){hide();st.light=2;delete st.lampUntil;clock();moonSay('已经在你旁边啦。被子分你一半，晚安，依依。');return}
+ if(!waiting(st))startWaiting();else hide();
+ if(bedsideWalk)return;
+ const now=since(),len=st.slow?0:3.6;
+ bedsideWalk={start:now,len,source:st};
+ moonSay('听见啦，依依。书签夹好了，这就来。');chip()
+}
+function advanceBed(t){
+ const q=bedsideWalk;if(!q)return;
+ if(q.source!==st||!waiting(st)){bedsideWalk=null;return}
+ if(dlg.open||document.hidden||drag)return;
+ if(t-q.start<q.len)return;
+ dissolve();bedsideWalk=null;delete st.waiting;delete st.lampUntil;st.light=2;
+ captureMoment('bedtime','第一次盖着同一床被子入睡');
+ captureMoment('call-bed','你喊我来睡觉的那一晚');
+ clock();moonSay('灯关好了。往我这边挪一点，晚安，依依。')
+}
+function moonTalk(c,x,y,words){
+ c.save();c.textAlign='center';c.font='bold 25px system-ui';let w=Math.min(500,c.measureText(words).width+48),cx=clamp(x,w/2+22,746-w/2);
+ c.fillStyle='#fff6e8f7';c.shadowColor='#48143260';c.shadowBlur=17;c.beginPath();c.roundRect(cx-w/2,y-58,w,58,24);c.fill();c.shadowBlur=0;
+ c.beginPath();c.moveTo(x-14,y-2);c.lineTo(x+6,y+15);c.lineTo(x+10,y-2);c.fill();
+ c.fillStyle='#75423c';c.fillText(words,cx,y-20,w-32);c.restore()
+}
+function openBook(c,p){
+ c.save();c.translate(0,-114);c.scale(1-p*.7,1-p*.4);c.globalAlpha=1-p;
+ for(let dir of [-1,1]){
+  c.save();c.scale(dir,1);
+  for(let i=0;i<2;i++){c.fillStyle=i?'#ffebc4':'#794335';c.beginPath();c.moveTo(0,-13);c.quadraticCurveTo(24,-28,56-i*4,-23+i*4);c.lineTo(54-i*4,18-i*4);c.quadraticCurveTo(28,16,0,30-i*5);c.fill()}
+  c.strokeStyle='#96523c88';c.lineWidth=1.6;for(let j=0;j<4;j++){c.beginPath();c.moveTo(7,j*7-5);c.lineTo(43,j*7-12);c.stroke()}
+  dot(c,51,9,8,'#ffd1b4');c.restore()
+ }c.restore()
+}
+function waitingView(c,s,t,ui){
+ c.save();c.drawImage(waitingArt,0,0,768,1024);
+ let q=ui&&bedsideWalk,dt=q?t-q.start:0,u=ui&&q?easeInOut((dt-.74)/2.2):(s.nearBed||0);
+ let x=590-84*u+26*Math.sin(Math.PI*u),y=825-220*u;
+ for(let i=0;i<12;i++)star(c,233+i*26,136+(i*49)%117,3+(s.slow?0:2*Math.sin(t*1.7+i)));
+ c.save();c.translate(x,y);c.scale(.71-u*.10,.71-u*.10);
+ c.save();c.scale(1,.21);glow(c,0,0,126,.59,'82,36,22');c.restore();
+ let step=ui&&q?{start:q.start+.63,len:2.2,steps:3,from:[[0,0],[590,825]],to:[[0,0],[506,605]]}:null;
+ drawWalker(c,1,t,{...s,look:[1,1],suits:[0,0]},false,step);
+ if(dt<.69&&!s.nearBed)openBook(c,easeInOut(dt/.69));
+ c.restore();
+ let off=s.light===2?1:easeInOut((dt-2.92)/.55);
+ if(off){c.fillStyle='rgba(25,17,59,'+off*.49+')';c.fillRect(0,0,768,1024)}
+ if(ui&&!document.body.classList.contains('immersive')){
+  if(!q)moonTalk(c,185,310,'点一下见初，叫他过来');
+  if(q&&dt<3.3)moonTalk(c,x,y-288,dt<.8?'好，夹个书签。':dt<2.75?'我来啦。':'我关灯啦。')
+ }
+ c.restore()
+}
+function roomChat(){
+ const input=$('callWords'),v=input.value.trim();if(!v)return;
+ input.value='';input.blur();runCall(v)
+}
+function runCall(v){
+ let a='';const decline=/别|不想|不要|不用|不许|先不|不去|不睡|等一下/.test(v);
+ if(decline){bedsideWalk=null;chip();moonSay('好，听你的。咱们先在这儿待一会儿。')}
+ else if(/我先.*(睡|躺|床)|你先看书/.test(v))startWaiting();
+ else if(/起床|醒醒|早安/.test(v)&&inBed(st)){if(waiting(st)){bedsideWalk=null;delete st.waiting}if(st.dawn)act('rise');else wakeTogether()}
+ else if(/赖床|再睡会/.test(v))a='trip:6';
+ else if(/睡觉|来睡|上床|晚安|困|陪我睡|睡吧|被窝/.test(v)||waiting(st)&&/过来|来嘛|快来|来吧|来呀/.test(v))callBed();
+ else if(/开灯|关灯/.test(v)&&inBed(st)&&!st.dawn){
+  st.light=v.includes('关')?2:0;delete st.lampUntil;clock();moonSay(st.light?'好，灯关啦。':'灯亮了。想再读一会儿吗？')
+ }
+ else if(/抱|贴贴|过来/.test(v)){
+  if(inBed(st)&&!st.dawn&&!waiting(st))moonSay('抱紧了。被子也给你掖好啦。');
+  else a='come'
+ }
+ else if(/早安|起床|醒醒/.test(v))moonSay('早呀，依依。今天想一起做草莓吐司吗？');
+ else if(/开灯|关灯/.test(v)){st.light=v.includes('关')?2:0;clock();moonSay(st.light?'调暗一点，眼睛歇一会儿。':'灯开好啦。')}
+ else if(/亲|啵|mua/i.test(v))a='trip:3';
+ else if(/摸摸|揉揉/.test(v))a='trip:4';
+ else if(/背我/.test(v))a='trip:5';
+ else if(/电影|影院|沙发/.test(v))a='trip:1';
+ else if(/看海|海边|沙滩/.test(v))a='trip:0';
+ else if(/刷牙|洗漱/.test(v))a='enter:wash';
+ else if(/看书|学习|书房/.test(v))a='enter:study';
+ else if(/回家|玄关/.test(v))a='enter:keys';
+ else if(/想你|喜欢你|爱你/.test(v))moonSay('我也喜欢你，依依。要不要过来抱一下？');
+ else if(/哥哥|老公|见初/.test(v))moonSay('在呢，依依。叫我做什么呀？');
+ else moonSay('这句我还没学会。试试「抱抱我」或「陪我看海」？');
+ if(a){act(a);voiceTime=since();bubbleUntil=voiceTime+4.5;quietUntil=voiceTime+10}
+ let line=$('line').textContent,old=st.banter;
+ st.banter=[...old,['texting',v,line]];if(!persist7())st.banter=old
+}
+function roomWords(){
+ page('roomWords','说句话，见初就会动',small('本地关键词互动，记录保存在小家手机的「见初」里。试着说「老公，来睡觉」或点下面的短句。')+
+ '<div class=duo>'+['我先上床','哥哥，来睡觉','抱抱我','亲亲我','摸摸头','背我回家','一起看电影','去海边','一起洗漱','一起看书','再赖床一会','回家啦'].map((v,i)=>btn('callPhrase:'+i,v)).join('')+'</div>'+row(btn('texting','看看聊天记录'),btn('zen','全景')))
+}
+$('callForm').onsubmit=e=>{e.preventDefault();roomChat()};
+
 function roomsMenu(){
  page('rooms','回家啦，依依',
  '<div class="wings">'+[['trip:0','海边约会','beach','晚霞与贝壳'],['trip:1','私人影院','sofa','两个人的沙发'],['enter:keys','玄关','keys','两把钥匙'],['enter:study','双人书房','study','共读计时'],['enter:wash','浴室','wash','睡前洗漱'],['wall','卧室照片墙','morning','布置相框']].map(([a,title,img,sub])=>btn(a,'<img src="./lantern/'+img+'.webp" alt=""><strong>'+title+'</strong><small>'+sub+'</small>','wing')).join('')+'</div>'+
@@ -833,11 +947,12 @@ function touchWalker(o,x,y){
 
 function chip(){
  let b=$('special');b.hidden=hunt||!!st.focus&&st.annex==='study'||(st.room===0&&!st.annex);
+ if(waiting(st)){b.hidden=false;b.textContent=bedsideWalk?'等一下':'叫哥哥过来';b.dataset.a=bedsideWalk?'waitStop':'joinBed';return}
  if(isTrip(st)){b.hidden=false;b.dataset.a=['seaPage','filmPage','treePage'][st.trip]||'sweet';b.textContent=['沙滩写字 · 贝壳 '+shellTotal(st)+'/5','选片与暂停','浇水与心愿'][st.trip]||'亲亲抱抱';return}
  if(st.annex){wingChip(b);return}
  if(atTable(st)){b.dataset.a=st.brunch.bites===4?'tableMenu':'slice';b.textContent=st.brunch.bites===4?'早餐后，去哪儿？':(st.brunch.bites%2?'喂哥哥一块':'尝一块吐司')+'　·　'+(4-st.brunch.bites)+'/4';return}
  if(inBed(st)&&st.dawn){b.dataset.a='rise';b.textContent='☀　一起下床';return}
- if(st.room===1){b.dataset.a=st.pose===4?'wake':'sleep';b.textContent=st.pose===4?'☀　一起起床':'☾　一起上床睡觉';return}
+ if(st.room===1&&st.pose!==4){b.dataset.a='bedChoice';b.textContent='☾　准备睡觉';return}if(st.room===1){b.dataset.a=st.pose===4?'wake':'sleep';b.textContent=st.pose===4?'☀　一起起床':'☾　一起上床睡觉';return}
  if(st.room===4){b.dataset.a=wingCount<0?'plot':'stopWing';b.textContent=wingCount<0?'✿　我的花圃':'寻蝶 '+wingCount+' / 4　×';return}b.dataset.a=st.room===2?'festival':'bakery';b.textContent=st.room===2?'✧　湖畔烟花':'♡　两个人的烘焙坊';
 }
 function countdown(){
@@ -937,7 +1052,7 @@ function serve(a){
 
 
 const diner=['烤箱旁边的手套有一只不见了。小狗，先把爪子挪开让我看看。','依依，今天想吃什么？我给你留了最后一颗草莓。','锅里的水开了。你把杯子递给我，我给你冲一杯热可可。','玻璃上有一层白雾。我画了个千，给你留半扇窗。'];
-function hello(){if(isTrip(st))return say(greet7[st.trip]);
+function hello(){if(waiting(st))return say("你醒着呀。点我，或者说句「过来」就好。");if(isTrip(st))return say(greet7[st.trip]);
  if(atTable(st))return say(st.brunch.bites===4?'最后一块也吃光了。我们去花园走走？':'回来啦，吐司还在盘子里，点一下分着吃。');
  if(st.annex)return say(wingHello());const h=+beijing().slice(11,13),gone=Date.now()-(st.lastVisit||0);
  if(inBed(st)&&st.dawn)return say('醒了呀。被子上的信封还在，点一下就能读。');if(inBed(st))return say('被窝还是暖的。轻点被子可以开关灯，睡醒了就点下方起床。');if(st.focus)return say('书签还在这儿。你回来啦，我们按自己的节奏读下去。');if(st.lastVisit&&gone>3600000)return say(gone>20*3600000?'依依回来啦。老位置还给你留着，来，先让我抱一下。':h<6?'这么晚还醒着呀。把灯调暗一点，陪你坐会儿。':'回来啦，依依。想听听刚才厨房里发生了什么吗？点点冰箱看看。');
@@ -1221,11 +1336,11 @@ const paintedActors=[
   collar:'M472 632H777V866H647V858Q630 863 611 859V866H472Z',
   hem:'M472 1048H577V1042H684V1048H777',eyes:[[592,809],[664,804]]}
 ];
-function drawWalker(c,id,t,s,ui){if(bound7(s.suits?.[id],3))return dress7(c,id,t,s,ui);
+function drawWalker(c,id,t,s,ui,step=null){if(bound7(s.suits?.[id],3))return dress7(c,id,t,s,ui);
  const girl=id===0, pajamas=!!s.look[id], r=cut[id+(pajamas?3:0)], k=paintedActors[id+(pajamas?2:0)];
  const [x,y,w,h]=r, scale=(girl?353:374)/h,[nx,ny]=k.neck;
  if(s.slow){blit(c,single,r,0,0,h*scale);return}
- const q=ui&&coming?coming:ui&&patrol?.room===s.room&&!(patrol.follow&&id===0)?patrol:null;
+ const q=step||ui&&coming?step||coming:ui&&patrol?.room===s.room&&!(patrol.follow&&id===0)?patrol:null;
  const elapsed=q?clamp((t-q.start-id*.11)/q.len,0,1):0;
  const u=easeInOut(elapsed),phase=u*tau*(q?.steps||1),weight=Math.sin(Math.PI*elapsed);
  const dx=q?q.to[id][0]-q.from[id][0]:0;
@@ -1278,7 +1393,7 @@ function dissolve(){
  if(st.slow||!ready)return;
  oldFrame=document.createElement('canvas');oldFrame.width=C.width;oldFrame.height=C.height;oldFrame.getContext('2d').drawImage(C,0,0);fadeAt=since()
 }
-function redraw(t){
+function redraw(t){advanceBed(t);
  if(!drag&&!document.hidden){
   if(!isTrip(st)&&!coming&&!saveHook&&st.live&&!st.pose&&!patrol&&!st.quiet&&!st.slow&&!st.focus&&!hunt&&wingCount<0&&t>walkerTime&&t>quietUntil){
    walkerTime=t+22;walkTo(st.pos[st.room][0][0]>280?275:490,725+Math.random()*75)
@@ -1286,6 +1401,9 @@ function redraw(t){
   updateWalk(t)
  }
  render(ctx,hugFrame(t),t,true);
+ if(!waiting(st)&&t<bubbleUntil&&!document.body.classList.contains('immersive')){
+  let v=$('line').textContent.split(/[。！？，]/)[0];if(v)moonTalk(ctx,452,249,v.slice(0,16))
+ }
  if(oldFrame){let u=easeInOut((t-fadeAt)/.42);if(u>=1)oldFrame=null;else{ctx.save();ctx.globalAlpha=1-u;ctx.drawImage(oldFrame,0,0);ctx.restore()}}
 }
 function captureMoment(id,title,pic){
@@ -1313,7 +1431,7 @@ function transfer(){
 }
 
 
- function normalize(a){restore7(a);
+ function normalize(a){if(!waiting(a))delete a.waiting;restore7(a);
  if(!['study','keys','wash'].includes(a.annex))delete a.annex;
  if(a.annex==='wash'&&(!Number.isInteger(a.washCount)||a.washCount<0||a.washCount>10))a.washCount=0;
  if(a.ourDates&&typeof a.ourDates==='object')a.ourDates=Object.fromEntries(Object.entries(a.ourDates).filter(([d,t])=>/^\d{4}-\d\d-\d\d$/.test(d)&&typeof t==='string'));else delete a.ourDates;
@@ -1445,6 +1563,10 @@ function clock(){setSun();today();if(st.room!==4||hunt)wingCount=-1;chip();if(st
   $('outOrPillow').dataset.a='room0';$('outOrPillow').textContent='回客厅';$('tip').textContent=dir7[st.trip];
   $('season').title='结束约会';$('season').setAttribute('aria-label','结束约会');C.setAttribute('aria-label',summerNames[st.trip]+'，'+dir7[st.trip]);
   for(let id of ['living','bedroom','yard','kitchen','garden'])$(id).classList.remove('on');$('roomList').setAttribute('aria-pressed','true')
+ }
+ if(waiting(st)){
+  $('tip').textContent='点见初或说「来睡觉」，点床头灯开关灯';$('outOrPillow').textContent='先下床';$('outOrPillow').dataset.a='rise';
+  C.setAttribute('aria-label','月光卧室，依依先上床，见初正在看书')
  }
  if(!save())$('days').textContent='临时模式 · 请导出存档'}
 let timer;
@@ -1639,7 +1761,7 @@ function pillowMail(j=0){
  (p.text?'<h3>睡前的你写道</h3><article>'+esc(p.text)+'</article>':'')+
  row(btn('postBox','翻翻旧信'),inBed(st)&&st.dawn?btn('breakfast','去厨房吃早饭','main'):btn('close','收好信','main')))
 }
-function wakeTogether(){
+function wakeTogether(){delete st.waiting;bedsideWalk=null;
  if(!inBed(st)||st.dawn)return;
  dissolve();hide();delete st.lampUntil;st.dawn=true;st.light=0;st.weather=2;
  const posts=pillowPost();
@@ -1671,7 +1793,7 @@ function bedsideControl(){
  $('season').setAttribute('aria-label',$('season').title);
  $('season').innerHTML=icon(st.dawn||st.light!==2?'moon':'sun')
 }
-function bedView(c,s,t,ui){
+function bedView(c,s,t,ui){if(waiting(s)&&waitingArt.naturalWidth)return waitingView(c,s,t,ui);
  const morning=s.dawn,im=morning?dawnArt:bedtimeArt;
  c.save();
  if(!im.complete||!im.naturalWidth){
@@ -1699,7 +1821,7 @@ function bedView(c,s,t,ui){
  c.restore()
 }
 function inBed(s){return s.room===1&&s.pose===4}
-function leaveCloseup(){if(st.trip===0&&st.balconyPos)st.pos[2].splice(0,2,...st.balconyPos);delete st.balconyPos;delete st.trip;
+function leaveCloseup(){delete st.waiting;bedsideWalk=null;bubbleUntil=0;if(st.trip===0&&st.balconyPos)st.pos[2].splice(0,2,...st.balconyPos);delete st.balconyPos;delete st.trip;
  delete st.annex;delete st.festivalNight;
  delete st.brunch;
  if(!inBed(st))return;
@@ -1770,7 +1892,8 @@ C.onpointermove=e=>{if(!drag||drag.pid!==e.pointerId)return;let [x,y]=pos(e);
  }
  let {o}=drag,dx=x-drag.x,dy=y-drag.y;if(!o||Math.hypot(dx,dy)<9&&!drag.moved)return;if(o.id<2){patrol=null;focusPoint={x,y,until:since()+2.8}}drag.moved=true;let v=st.pos[st.room][o.id];v[0]=clamp(o.x+dx,o.w/2+2,766-o.w/2);v[1]=clamp(o.y+dy,o.id===2||o.id===3?605:631,966)}
 C.onpointerup=e=>{if(!drag||drag.pid!==e.pointerId)return;let {i,d,moved,o,x,y,brushed}=drag;drag=null;
- if(brushed)return;if(isTrip(st))return tripTap(x,y);
+ if(brushed)return;
+ if(waiting(st)){if(x>340&&x<495&&y>253&&y<445)return act('nightlamp');if(bedsideWalk)return act('waitStop');return callBed()}if(isTrip(st))return tripTap(x,y);
  if(st.annex&&!hunt)return wingTap(x,y);
  if(!hunt&&!inBed(st)&&st.room===1&&!st.palette[1]&&y>=125&&y<=330&&x>189&&x<580)return showWall();
  if(!hunt&&st.room===0&&x<169&&y>=124&&y<290)return enterWing('keys');
@@ -1817,7 +1940,7 @@ for(const img of [bedtimeArt,dawnArt,tableArt,...Object.values(annexArt)])img.ad
   if(current.startsWith('memories:'))moments(+current.split(':')[1]);
   if(current==='wall'&&dlg.open)showWall();if(shot&&$('photo')&&(shot.annex||inBed(shot)||atTable(shot)))drawPhoto(shot)
  });
-const scenes=[...Object.values(art7),arch,petals,oven,walks,petArt,yard,sun,bg,single,pairs];
+const scenes=[waitingArt,...Object.values(art7),arch,petals,oven,walks,petArt,yard,sun,bg,single,pairs];
 Promise.all(scenes.map(im=>im.decode().then(()=>$('meter').value++))).then(()=>{
  ready=true;lampTick();document.querySelector('main').inert=false;$('boot').remove();loop(performance.now());previews()
 }).catch(()=>{document.querySelector('main').inert=false;$('boot').innerHTML='<b>小家还没装好</b><small>有几张图片没有加载成功。</small><button id=retry>重新加载</button>';$('retry').onclick=()=>location.reload()});
@@ -2102,7 +2225,7 @@ function act(action){
  case 'pause':if(st.focus){let a=st.focus;if(a.end){a.left=remaining();a.end=0}else a.end=Date.now()+a.left*1000;save();tick();focusPage()}break;
  case 'stop':if(confirm('提前结束不会累计这段时间，确定结束？')){st.focus=null;save();tick();focusPage()}break;
  case 'room0':case 'room1':case 'room2':case 'room3':case 'room4':room(+k.slice(-1));break;
- case 'next':{if(isTrip(st)){say(dir7[st.trip]);break}if(st.annex){say(wingHello());break}if(atTable(st)){act('berryBite');break}if(inBed(st)){act(st.dawn?'unseal':'murmur');break}let list=st.room===4?gardenTalk:st.room===3?diner:st.room===2?balcony:sayings;say(list[++qi%list.length])}break;
+ case 'next':{if(waiting(st)){callBed();break}if(isTrip(st)){say(dir7[st.trip]);break}if(st.annex){say(wingHello());break}if(atTable(st)){act('berryBite');break}if(inBed(st)){act(st.dawn?'unseal':'murmur');break}let list=st.room===4?gardenTalk:st.room===3?diner:st.room===2?balcony:sayings;say(list[++qi%list.length])}break;
  case 'sound':changeSound();break;
  case 'season':if(isTrip(st)){room(0);break}if(st.annex&&st.annex!=='study')room(st.room);else if(atTable(st))room(3);else if(inBed(st))act(st.dawn?'sleep':'nightlamp');else lightMenu();break;
  case 'play':case 'nap':case 'quiet':hide();st.animals[i]=k==='play'?2:k==='nap'?4:0;st.mood[i]=Math.min(100,st.mood[i]+3);say(k==='play'?(i?'接到啦！这颗球暂时归我了。':'线头在爪子底下，不许偷看。'):k==='nap'?'呼……呼……':'坐好啦，今天拍照要看镜头。',st.names[i]);save();break;
@@ -2121,12 +2244,18 @@ function act(action){
  case 'plant':{let t=$('wtext').value.trim();if(!t){toast('先写一句小小的愿望。');break}st.wishes.unshift({t,d:day(),done:false});if(!save()){st.wishes.shift();toast('本机无法保存，请先复制文字。');break}wishDraft='';wishes();toast('收好啦。');break}
  case 'wishDone':st.wishes[i].done=!st.wishes[i].done;save();wishes();break;
 
- case 'daily':page(k,'今天想怎么待在一起？',row(btn('sweet','亲亲抱抱','main'),btn('trip:1','私人影院'))+row(btn('closet','情侣衣柜'),btn('trip:0','海边约会'))+row(btn('come','走过来抱抱'),btn('enter:wash','一起洗漱'))+(inBed(st)?(st.dawn?btn('rise','一起下床','wide'):btn('wake','一起起床','wide')):btn('sleep','☾　一起上床睡觉','wide'))+btn('dateNight','今晚约会　·　选一段小故事','wide main')+(pillowPost().length?btn('postBox','枕边信匣','wide'):'')+'<div class=duo>'+[5,6,7,8,1,2,3,4].map(n=>choice('pose:'+n,n+5,poses[n],st.pose===n)).join('')+'</div><p></p>'+row(btn('pose:0','分开走走'),btn('closet','换衣服'),btn('photo','拍合照'))+small('双人动作有专属衣服。切回“分开走走”可单独拖动，把两人拉到一起会抱抱。')+row(btn('story','读小故事'),btn('focus','共读计时')));break;
+ case 'daily':page(k,'今天想怎么待在一起？',row(btn('waitBed','我先上床','main'),btn('joinBed','叫哥哥来睡觉'))+row(btn('sweet','亲亲抱抱','main'),btn('trip:1','私人影院'))+row(btn('closet','情侣衣柜'),btn('trip:0','海边约会'))+row(btn('come','走过来抱抱'),btn('enter:wash','一起洗漱'))+(inBed(st)?(st.dawn?btn('rise','一起下床','wide'):btn('wake','一起起床','wide')):btn('sleep','☾　一起上床睡觉','wide'))+btn('dateNight','今晚约会　·　选一段小故事','wide main')+(pillowPost().length?btn('postBox','枕边信匣','wide'):'')+'<div class=duo>'+[5,6,7,8,1,2,3,4].map(n=>choice('pose:'+n,n+5,poses[n],st.pose===n)).join('')+'</div><p></p>'+row(btn('pose:0','分开走走'),btn('closet','换衣服'),btn('photo','拍合照'))+small('双人动作有专属衣服。切回“分开走走”可单独拖动，把两人拉到一起会抱抱。')+row(btn('story','读小故事'),btn('focus','共读计时')));break;
  case 'pose':pose(i);break;
  case 'closet':closet7();break;
  case 'look':st.suits[Math.floor(i/2)]=0;leaveCloseup();clock();st.look[Math.floor(i/2)]=i%2;st.pose=0;save();act('closet');break;
  case 'stand':leaveCloseup();clock();st.pose=0;save();hide();say('来，站近一点，给今天这身搭配拍张照吧。');break;
- case 'sleep':pose(4);break;
+ case 'bedChoice':page(k,'今晚怎么睡？',btn('waitBed','我先上床，等哥哥看完书','wide main')+btn('joinBed','叫哥哥来睡觉','wide')+btn('sleep','一起上床睡觉','wide'));break;
+ case 'roomWords':roomWords();break;
+ case 'callPhrase':{let v=document.querySelector('[data-a="callPhrase:'+i+'"]').textContent;hide();runCall(v);break}
+ case 'waitBed':startWaiting();break;
+ case 'joinBed':callBed();break;
+ case 'waitStop':bedsideWalk=null;chip();moonSay('好，我再读一页。');break;
+ case 'sleep':if(waiting(st))callBed();else pose(4);break;
  case 'nightlamp':if(inBed(st)&&!st.dawn){hide();delete st.lampUntil;st.light=st.light===2?0:2;clock();say(st.light===2?'晚安，依依。被角掖好了，手给我牵着。':'灯开啦。你看，两个小家伙都挤到床尾来了。')}break;
  case 'pillow':if(inBed(st))pillowMenu();break;
  case 'murmur':hide();say(pillowLines[qi++%pillowLines.length]);break;
